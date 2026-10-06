@@ -22,9 +22,7 @@ export function RemoveMetadataTool() {
   const selection = useImageSelection({ toolId: "remove-image-metadata" });
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage
-    ? `${activeImage.file.name}-${activeImage.file.size}-${activeImage.format}`
-    : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [working, setWorking] = useState(false);
   const [result, setResult] = useKeyedState<RenderResult | null>(imageKey, null);
   const resultUrl = useObjectUrl(result?.blob ?? null);

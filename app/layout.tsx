@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AdSenseScript } from "@/components/AdSenseScript";
+import { ConsentManager } from "@/components/ConsentManager";
+import { env } from "@/config/env";
 import { AnalyticsPageView } from "@/components/AnalyticsPageView";
 import { ConsentMode } from "@/components/ConsentMode";
 import { Footer } from "@/components/Footer";
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  other: env.adsenseClientId ? { "google-adsense-account": env.adsenseClientId } : {},
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name }],
   robots: {
@@ -74,11 +76,17 @@ export default function RootLayout({
         <ConsentMode />
         <GoogleTag />
         <GpcConsent />
-        <AdSenseScript />
+        <ConsentManager />
         <JsonLd data={websiteJsonLd()} />
         <JsonLd data={webApplicationJsonLd()} />
         <AnalyticsPageView />
         <Header />
+        <noscript>
+          <p className="mx-auto max-w-4xl px-4 py-4">
+            Guides and instructions are readable without JavaScript. Enable JavaScript to process
+            images locally in your browser.
+          </p>
+        </noscript>
         {children}
         <Footer />
       </body>

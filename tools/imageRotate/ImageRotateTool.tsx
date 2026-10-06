@@ -16,11 +16,7 @@ import { track } from "@/lib/analytics";
 import { getErrorCode, getUserErrorMessage } from "@/lib/errors";
 import { buildOutputFilename } from "@/lib/fileUtils";
 import { formatToExtension, IMAGE_FORMATS, type ImageFormat } from "@/lib/formatUtils";
-import {
-  renderImage,
-  type RenderResult,
-  type RotateDegrees,
-} from "@/lib/imageRender";
+import { renderImage, type RenderResult, type RotateDegrees } from "@/lib/imageRender";
 import { logError } from "@/lib/logger";
 
 const ANGLES: RotateDegrees[] = [90, 180, 270];
@@ -29,9 +25,7 @@ export function ImageRotateTool() {
   const selection = useImageSelection({ toolId: "image-rotate" });
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage
-    ? `${activeImage.file.name}-${activeImage.file.size}-${activeImage.width}x${activeImage.height}`
-    : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [rotate, setRotate] = useKeyedState<RotateDegrees>(imageKey, 0);
   const [flipHorizontal, setFlipHorizontal] = useKeyedState(imageKey, false);
   const [flipVertical, setFlipVertical] = useKeyedState(imageKey, false);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { MIN_OUTPUT_DIMENSION, MAX_IMAGE_DIMENSION } from "@/lib/constants";
 
 type DimensionInputsProps = {
@@ -21,6 +22,8 @@ export function DimensionInputs({
   onHeightChange,
   onLockChange,
 }: DimensionInputsProps) {
+  const [widthDraft, setWidthDraft] = useState<string | null>(null);
+  const [heightDraft, setHeightDraft] = useState<string | null>(null);
   return (
     <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr]">
       <label className="block">
@@ -29,10 +32,14 @@ export function DimensionInputs({
           type="number"
           min={MIN_OUTPUT_DIMENSION}
           max={MAX_IMAGE_DIMENSION}
-          value={width}
+          value={widthDraft ?? width}
           disabled={disabled}
-          onChange={(event) => onWidthChange(Number(event.target.value))}
-          className="mt-1 w-full rounded-2xl border border-line bg-paper px-3 py-2 text-ink"
+          onChange={(event) => {
+            setWidthDraft(event.target.value);
+            onWidthChange(Number(event.target.value));
+          }}
+          onBlur={() => setWidthDraft(null)}
+          className="mt-1 min-h-11 w-full rounded-2xl border border-line bg-paper px-3 py-2 text-ink"
         />
       </label>
       <label className="flex items-end gap-2 pb-2 text-sm text-muted">
@@ -50,10 +57,14 @@ export function DimensionInputs({
           type="number"
           min={MIN_OUTPUT_DIMENSION}
           max={MAX_IMAGE_DIMENSION}
-          value={height}
+          value={heightDraft ?? height}
           disabled={disabled}
-          onChange={(event) => onHeightChange(Number(event.target.value))}
-          className="mt-1 w-full rounded-2xl border border-line bg-paper px-3 py-2 text-ink"
+          onChange={(event) => {
+            setHeightDraft(event.target.value);
+            onHeightChange(Number(event.target.value));
+          }}
+          onBlur={() => setHeightDraft(null)}
+          className="mt-1 min-h-11 w-full rounded-2xl border border-line bg-paper px-3 py-2 text-ink"
         />
       </label>
     </div>

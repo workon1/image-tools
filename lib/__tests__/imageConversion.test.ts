@@ -25,6 +25,16 @@ describe("convertImage", () => {
     expect(result.height).toBe(8);
   });
 
+  it("honors exact small dimensions instead of silently enlarging them", async () => {
+    const result = await convertImage(new File(["source"], "source.jpg"), {
+      outputFormat: "png",
+      targetWidth: 8,
+      targetHeight: 6,
+    });
+    expect(result.width).toBe(8);
+    expect(result.height).toBe(6);
+  });
+
   it("fails gracefully when the browser cannot encode the format", async () => {
     vi.spyOn(browserSupport, "isOutputFormatSupported").mockReturnValue(false);
     const file = new File([new Uint8Array([0x89, 0x50])], "in.png", { type: "image/png" });
@@ -37,5 +47,24 @@ describe("convertImage", () => {
     vi.spyOn(inspection, "decodeImage").mockRejectedValue(new Error("DOMException: boom"));
     const file = new File([new Uint8Array([1, 2, 3])], "in.png", { type: "image/png" });
     await expect(convertImage(file, { outputFormat: "jpeg" })).rejects.toBeInstanceOf(AppError);
+  });
+});
+
+describe("output MIME safety", () => {
+  it("rejects silent encoder fallback to another MIME type", async () => {
+    vi.spyOn(browserSupport, "isOutputFormatSupported").mockReturnValue(true);
+    vi.spyOn(inspection, "decodeImage").mockResolvedValue({
+      width: 32,
+      height: 32,
+      draw: vi.fn(),
+      drawRect: vi.fn(),
+      close: vi.fn(),
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((callback) =>
+      callback(new Blob(["png"], { type: "image/png" })),
+    );
+    await expect(
+      convertImage(new File(["source"], "source.jpg"), { outputFormat: "webp" }),
+    ).rejects.toMatchObject({ code: "format_unsupported_by_browser" });
   });
 });

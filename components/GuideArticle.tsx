@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
+import { GuideToolLink } from "@/components/GuideToolLink";
+import { MeasuredExamples } from "@/components/MeasuredExamples";
 import { JsonLd } from "@/components/JsonLd";
 import { RichContent } from "@/components/RichContent";
 import type { ContentSection, GuideMeta } from "@/content/types";
@@ -34,17 +37,22 @@ export function GuideArticle({ guide, sections, toolLinks, moreGuides }: GuideAr
           ← Guides
         </Link>
       </p>
-      <p className="mt-4 text-sm text-muted">Updated {guide.updated}</p>
+      <p className="mt-4 text-sm text-muted">
+        Maintained by Image Reshaper · Updated <time dateTime={guide.updated}>{guide.updated}</time>
+      </p>
       <h1 className="!mt-2 text-4xl font-semibold tracking-tight text-ink">{guide.title}</h1>
       <p className="mt-4 text-base leading-7 text-muted">{guide.description}</p>
       <RichContent sections={sections} className="!mt-10" />
+      <MeasuredExamples slug={guide.slug} />
       {toolLinks?.length ? (
         <section className="mt-12">
           <h2>Tools used in this guide</h2>
           <ul>
             {toolLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href}>{link.label}</Link>
+                <GuideToolLink href={link.href} guide={guide.slug}>
+                  {link.label}
+                </GuideToolLink>
               </li>
             ))}
           </ul>
@@ -62,6 +70,7 @@ export function GuideArticle({ guide, sections, toolLinks, moreGuides }: GuideAr
           </ul>
         </section>
       ) : null}
+      <AdSlot slot="inline" className="mt-16 border-t border-line pt-8" />
     </main>
   );
 }

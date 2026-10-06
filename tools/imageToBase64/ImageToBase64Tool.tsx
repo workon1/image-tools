@@ -26,7 +26,7 @@ export function ImageToBase64Tool() {
     errors,
   } = selection;
   const previewUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage ? `${activeImage.file.name}-${activeImage.file.size}` : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [encoded, setEncoded] = useState<{ key: string; value: string } | null>(null);
   const dataUrl = encoded?.key === imageKey ? encoded.value : "";
   const working = Boolean(activeImage && encoded?.key !== imageKey);

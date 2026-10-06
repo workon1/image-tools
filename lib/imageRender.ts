@@ -1,5 +1,5 @@
 import { isOutputFormatSupported } from "@/lib/browserSupport";
-import { DEFAULT_QUALITY, MIN_OUTPUT_DIMENSION } from "@/lib/constants";
+import { DEFAULT_QUALITY } from "@/lib/constants";
 import { AppError } from "@/lib/errors";
 import {
   formatToMimeType,
@@ -8,7 +8,7 @@ import {
   type ImageFormat,
 } from "@/lib/formatUtils";
 import { assertImageDimensions } from "@/lib/imageDimensions";
-import { decodeImage } from "@/lib/imageInspection";
+import { decodeImage, type DecodedImage } from "@/lib/imageInspection";
 import { logError } from "@/lib/logger";
 
 export type CropRect = {
@@ -23,6 +23,8 @@ export type RotateDegrees = 0 | 90 | 180 | 270;
 export type RenderOptions = {
   outputFormat: ImageFormat;
   quality?: number;
+  background?: string;
+  resizeMode?: "stretch" | "fit" | "crop";
   targetWidth?: number;
   targetHeight?: number;
   crop?: CropRect;
@@ -50,6 +52,8 @@ export type RenderResult = {
   width: number;
   height: number;
   byteLength: number;
+  quality?: number;
+  unchanged?: boolean;
 };
 
 export function canvasToBlob(
@@ -63,6 +67,10 @@ export function canvasToBlob(
         (blob) => {
           if (!blob) {
             reject(new AppError("conversion_failed"));
+            return;
+          }
+          if (blob.type !== mimeType) {
+            reject(new AppError("format_unsupported_by_browser"));
             return;
           }
           resolve(blob);
@@ -105,6 +113,24 @@ export function squareCenterCrop(imageWidth: number, imageHeight: number): CropR
 }
 
 export async function renderImage(file: File, options: RenderOptions): Promise<RenderResult> {
+  let decoded: DecodedImage | undefined;
+  try {
+    decoded = await decodeImage(file, options.signal);
+    return await renderDecodedImage(decoded, options);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    logError("renderImage failed", error);
+    throw new AppError("conversion_failed");
+  } finally {
+    decoded?.close();
+  }
+}
+
+/** Caller owns and closes the decoded source; compression reuses it across attempts. */
+export async function renderDecodedImage(
+  decoded: DecodedImage,
+  options: RenderOptions,
+): Promise<RenderResult> {
   const { outputFormat, signal } = options;
   const mimeType = formatToMimeType(outputFormat);
 
@@ -116,12 +142,10 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
     throw new AppError("cancelled");
   }
 
-  let decoded: Awaited<ReturnType<typeof decodeImage>> | null = null;
   const canvas = document.createElement("canvas");
 
   try {
-    decoded = await decodeImage(file, signal);
-    const source = options.crop
+    let source = options.crop
       ? clampCrop(options.crop, decoded.width, decoded.height)
       : { x: 0, y: 0, width: decoded.width, height: decoded.height };
 
@@ -129,16 +153,19 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
     const flipHorizontal = Boolean(options.flipHorizontal);
     const flipVertical = Boolean(options.flipVertical);
     const oriented = orientedSize(source.width, source.height, rotate);
-    const targetWidth = Math.max(
-      options.targetWidth === undefined ? 1 : MIN_OUTPUT_DIMENSION,
-      Math.round(options.targetWidth ?? oriented.width),
-    );
-    const targetHeight = Math.max(
-      options.targetHeight === undefined ? 1 : MIN_OUTPUT_DIMENSION,
-      Math.round(options.targetHeight ?? oriented.height),
-    );
+    const targetWidth = Math.max(1, Math.round(options.targetWidth ?? oriented.width));
+    const targetHeight = Math.max(1, Math.round(options.targetHeight ?? oriented.height));
     assertImageDimensions(targetWidth, targetHeight);
 
+    if (options.resizeMode === "crop" && !options.crop) {
+      source = centeredCrop(decoded.width, decoded.height, targetWidth / targetHeight);
+    }
+    const fit = options.resizeMode === "fit";
+    const scale = Math.min(targetWidth / source.width, targetHeight / source.height);
+    const drawWidth = fit ? Math.round(source.width * scale) : targetWidth;
+    const drawHeight = fit ? Math.round(source.height * scale) : targetHeight;
+    const offsetX = (targetWidth - drawWidth) / 2;
+    const offsetY = (targetHeight - drawHeight) / 2;
     canvas.width = targetWidth;
     canvas.height = targetHeight;
 
@@ -147,8 +174,10 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
       throw new AppError("conversion_failed");
     }
 
-    if (outputFormat === "jpeg") {
-      context.fillStyle = "#ffffff";
+    if (outputFormat === "jpeg" || (fit && options.background)) {
+      context.fillStyle = /^#[0-9a-f]{6}$/i.test(options.background ?? "")
+        ? options.background!
+        : "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
 
@@ -160,10 +189,10 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
         source.y,
         source.width,
         source.height,
-        0,
-        0,
-        targetWidth,
-        targetHeight,
+        offsetX,
+        offsetY,
+        drawWidth,
+        drawHeight,
       );
     } else {
       const swapped = rotate === 90 || rotate === 270;
@@ -172,10 +201,7 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
       context.save();
       context.translate(targetWidth / 2, targetHeight / 2);
       context.rotate((rotate * Math.PI) / 180);
-      context.scale(
-        (flipHorizontal ? -1 : 1) * scaleX,
-        (flipVertical ? -1 : 1) * scaleY,
-      );
+      context.scale((flipHorizontal ? -1 : 1) * scaleX, (flipVertical ? -1 : 1) * scaleY);
       decoded.drawRect(
         context,
         source.x,
@@ -189,8 +215,6 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
       );
       context.restore();
     }
-    decoded.close();
-    decoded = null;
 
     if (signal?.aborted) {
       throw new AppError("cancelled");
@@ -201,6 +225,7 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
       : undefined;
 
     const blob = await canvasToBlob(canvas, mimeType, quality);
+    if (signal?.aborted) throw new AppError("cancelled");
 
     return {
       blob,
@@ -209,9 +234,9 @@ export async function renderImage(file: File, options: RenderOptions): Promise<R
       width: targetWidth,
       height: targetHeight,
       byteLength: blob.size,
+      quality: qualityAppliesTo(outputFormat) ? (options.quality ?? DEFAULT_QUALITY) : undefined,
     };
   } catch (error) {
-    decoded?.close();
     if (error instanceof AppError) throw error;
     logError("renderImage failed", error);
     throw new AppError("conversion_failed");

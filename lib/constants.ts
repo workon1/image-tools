@@ -10,8 +10,8 @@ export const DEFAULT_TARGET_PERCENT = 50;
 export const MIN_TARGET_PERCENT = 10;
 export const MAX_TARGET_PERCENT = 100;
 export const MIN_OUTPUT_DIMENSION = 16;
-export const TARGET_100KB_BYTES = 100 * 1024;
-export const TARGET_200KB_BYTES = 200 * 1024;
+export const TARGET_100KB_BYTES = 100_000;
+export const TARGET_200KB_BYTES = 200_000;
 export const FAVICON_SIZES = [16, 32, 48, 180] as const;
 
 export const ACCEPTED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"] as const;

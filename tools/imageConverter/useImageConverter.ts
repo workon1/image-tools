@@ -40,6 +40,7 @@ export function useImageConverter({
   const [outputFormatOverride, setOutputFormatOverride] = useState<ImageFormat | null>(
     lockedOutput ?? null,
   );
+  const [background, setBackground] = useState("#ffffff");
   const [quality, setQuality] = useState(DEFAULT_QUALITY);
   const [converting, setConverting] = useState(false);
   const [converted, setConverted] = useState<ConvertedImage | null>(null);
@@ -109,6 +110,7 @@ export function useImageConverter({
       const result = await convertImage(activeImage.file, {
         outputFormat: config.outputFormat,
         quality: config.quality,
+        background,
         signal: controller.signal,
       });
 
@@ -140,7 +142,7 @@ export function useImageConverter({
     } finally {
       setConverting(false);
     }
-  }, [activeImage, converting, outputFormat, quality, selection, toolId]);
+  }, [activeImage, background, converting, outputFormat, quality, selection, toolId]);
 
   const continueWithResult = useCallback(async () => {
     if (!converted) return;
@@ -158,8 +160,16 @@ export function useImageConverter({
     availableFormats,
     outputFormat,
     setOutputFormat,
+    background,
+    setBackground: (value: string) => {
+      setBackground(value);
+      setConverted(null);
+    },
     quality,
-    setQuality,
+    setQuality: (value: number) => {
+      setQuality(value);
+      setConverted(null);
+    },
     converting,
     converted,
     selectFiles,

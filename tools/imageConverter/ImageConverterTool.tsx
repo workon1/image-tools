@@ -56,11 +56,12 @@ export function ImageConverterTool({
                 <p className="mb-2 text-sm font-medium text-muted">Selected images</p>
                 <ul className="flex flex-wrap gap-2">
                   {converter.images.map((image, index) => (
-                    <li key={`${image.file.name}-${index}`}>
+                    <li className="max-w-full" key={`${image.file.name}-${index}`}>
                       <button
                         type="button"
+                        disabled={converter.converting}
                         onClick={() => converter.setActiveIndex(index)}
-                        className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                        className={`max-w-full break-all rounded-full px-3 py-1.5 text-sm transition-colors ${
                           index === converter.activeIndex
                             ? "bg-ink text-surface"
                             : "bg-paper text-ink hover:bg-line"
@@ -108,6 +109,23 @@ export function ImageConverterTool({
               />
             ) : null}
 
+            {converter.outputFormat === "jpeg" ? (
+              <label className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                JPG background for transparent areas
+                <input
+                  type="color"
+                  value={converter.background}
+                  disabled={converter.converting}
+                  onChange={(event) => converter.setBackground(event.target.value)}
+                  className="h-11 w-14"
+                />
+                <span>JPG cannot keep transparency. Default: white.</span>
+              </label>
+            ) : null}
+            <p className="text-sm text-muted">
+              Multiple images are processed one at a time. Select an image, convert, and download
+              before switching.
+            </p>
             {converter.qualityVisible ? (
               <QualitySlider
                 value={converter.quality}

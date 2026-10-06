@@ -58,9 +58,9 @@ describe("target sizes and conversion pairs", () => {
     expect(clampTargetPercent(140)).toBe(100);
   });
 
-  it("uses 1024-based 100 KB and 200 KB caps", () => {
-    expect(TARGET_100KB_BYTES).toBe(102400);
-    expect(TARGET_200KB_BYTES).toBe(204800);
+  it("uses decimal caps to meet strict portal limits", () => {
+    expect(TARGET_100KB_BYTES).toBe(100000);
+    expect(TARGET_200KB_BYTES).toBe(200000);
   });
 
   it("allows same-format output for compress/resize", () => {

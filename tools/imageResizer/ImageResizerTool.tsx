@@ -9,6 +9,7 @@ import { FileMeta } from "@/components/FileMeta";
 import { FormatSelector } from "@/components/FormatSelector";
 import { ImagePreview } from "@/components/ImagePreview";
 import { ImageUploader } from "@/components/ImageUploader";
+import { ResultSummary } from "@/components/ResultSummary";
 import { SelectedImageList } from "@/components/SelectedImageList";
 import { useImageSelection } from "@/hooks/useImageSelection";
 import { useKeyedState } from "@/hooks/useKeyedState";
@@ -36,9 +37,7 @@ export function ImageResizerTool() {
   const selection = useImageSelection({ toolId: "image-resizer" });
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage
-    ? `${activeImage.file.name}-${activeImage.file.size}-${activeImage.width}x${activeImage.height}`
-    : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [width, setWidth] = useKeyedState(imageKey, activeImage?.width ?? 800);
   const [height, setHeight] = useKeyedState(imageKey, activeImage?.height ?? 600);
   const [lockAspect, setLockAspect] = useKeyedState(imageKey, true);
@@ -46,6 +45,7 @@ export function ImageResizerTool() {
     imageKey,
     activeImage?.format ?? "jpeg",
   );
+  const [resizeMode, setResizeMode] = useKeyedState<"fit" | "crop" | "stretch">(imageKey, "fit");
   const [working, setWorking] = useState(false);
   const [result, setResult] = useKeyedState<RenderResult | null>(imageKey, null);
   const resultUrl = useObjectUrl(result?.blob ?? null);
@@ -80,6 +80,7 @@ export function ImageResizerTool() {
         targetWidth: width,
         targetHeight: height,
         quality: 90,
+        resizeMode: lockAspect ? "stretch" : resizeMode,
         signal: controller.signal,
       });
       setResult(next);
@@ -133,7 +134,14 @@ export function ImageResizerTool() {
               disabled={working}
               onWidthChange={handleWidth}
               onHeightChange={handleHeight}
-              onLockChange={setLockAspect}
+              onLockChange={(locked) => {
+                setLockAspect(locked);
+                if (locked)
+                  setHeight(
+                    clampDimension(linkedHeight(width, activeImage.width, activeImage.height)),
+                  );
+                setResult(null);
+              }}
             />
             {activeImage ? (
               <div className="flex flex-wrap gap-2">
@@ -165,6 +173,29 @@ export function ImageResizerTool() {
                 ))}
               </div>
             ) : null}
+            {!lockAspect ? (
+              <label className="block text-sm font-medium">
+                Fit into the requested dimensions
+                <select
+                  className="mt-2 block w-full rounded-xl border border-line p-3"
+                  value={resizeMode}
+                  disabled={working}
+                  onChange={(event) => {
+                    setResizeMode(event.target.value as typeof resizeMode);
+                    setResult(null);
+                  }}
+                >
+                  <option value="fit">Fit — keep the whole image, add padding</option>
+                  <option value="crop">Crop — fill the frame, trim edges from the center</option>
+                  <option value="stretch">Stretch — change proportions to fill the frame</option>
+                </select>
+              </label>
+            ) : null}
+            <p className="text-sm text-muted">
+              Resize changes pixel dimensions; compression changes file size. Fit adds transparent
+              padding (white in JPG). Crop removes edges. Stretch can distort faces and text.
+              Enlarging does not restore missing detail.
+            </p>
             <FormatSelector
               formats={[...IMAGE_FORMATS]}
               value={outputFormat}
@@ -176,6 +207,15 @@ export function ImageResizerTool() {
               legend="Output format"
             />
             <ConversionProgress active={working} />
+            {result ? (
+              <ResultSummary
+                originalBytes={activeImage.file.size}
+                convertedBytes={result.byteLength}
+                outputFormat={result.format}
+                width={result.width}
+                height={result.height}
+              />
+            ) : null}
             <div className="tool-actions">
               {result ? (
                 <DownloadButton

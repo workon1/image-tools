@@ -1,23 +1,27 @@
 import Script from "next/script";
-import { env } from "@/config/env";
+import { features } from "@/config/features";
 
 /**
- * Single Google tag for the whole site. Storage permissions come from Consent
- * Mode defaults, which Google's CMP updates for visitors who must be asked.
+ * Single Google tag for the whole site. Storage defaults are denied. The configured CMP must update Consent Mode after a choice.
  */
 export function GoogleTag() {
-  const id = env.gaMeasurementId;
-  if (!env.analyticsEnabled || env.analyticsProvider !== "ga4" || !id) {
+  const id = features.analytics.measurementId;
+  if (!features.analytics.enabled || features.analytics.provider !== "ga4" || !id) {
     return null;
   }
 
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />
-      <Script id="google-gtag" strategy="afterInteractive">
-        {`gtag('js', new Date());
-gtag('config', '${id}', { send_page_view: false });`}
-      </Script>
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${id}`}
+        strategy="afterInteractive"
+      />
+      <script
+        id="google-gtag"
+        dangerouslySetInnerHTML={{
+          __html: `gtag('js', new Date());gtag('config', ${JSON.stringify(id)}, {send_page_view:false, page_location:location.origin+location.pathname, page_referrer:document.referrer ? new URL(document.referrer).origin : ''});`,
+        }}
+      />
     </>
   );
 }

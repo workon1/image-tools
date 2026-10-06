@@ -20,7 +20,7 @@ export function FaviconGeneratorTool() {
   const selection = useImageSelection({ toolId: "favicon-generator" });
   const { activeImage } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage ? `${activeImage.file.name}-${activeImage.file.size}` : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [working, setWorking] = useState(false);
   const [assets, setAssets] = useKeyedState<FaviconAsset[]>(imageKey, []);
   const [ico, setIco] = useKeyedState<FaviconAsset | null>(imageKey, null);

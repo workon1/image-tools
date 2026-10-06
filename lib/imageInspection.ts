@@ -57,7 +57,13 @@ async function decodeWithElement(file: File): Promise<DecodedImage> {
     throw new AppError("corrupt_image");
   }
 
-  assertImageDimensions(image.naturalWidth, image.naturalHeight);
+  try {
+    assertImageDimensions(image.naturalWidth, image.naturalHeight);
+  } catch (error) {
+    image.src = "";
+    URL.revokeObjectURL(objectUrl);
+    throw error;
+  }
 
   return {
     width: image.naturalWidth,
@@ -87,7 +93,12 @@ export async function decodeImage(file: File, signal?: AbortSignal): Promise<Dec
         bitmap.close();
         throw new AppError("cancelled");
       }
-      assertImageDimensions(bitmap.width, bitmap.height);
+      try {
+        assertImageDimensions(bitmap.width, bitmap.height);
+      } catch (error) {
+        bitmap.close();
+        throw error;
+      }
       return {
         width: bitmap.width,
         height: bitmap.height,
@@ -105,7 +116,12 @@ export async function decodeImage(file: File, signal?: AbortSignal): Promise<Dec
     }
   }
 
-  return decodeWithElement(file);
+  const decoded = await decodeWithElement(file);
+  if (signal?.aborted) {
+    decoded.close();
+    throw new AppError("cancelled");
+  }
+  return decoded;
 }
 
 export async function inspectImageFile(file: File): Promise<{ width: number; height: number }> {

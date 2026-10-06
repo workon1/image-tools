@@ -10,13 +10,13 @@ export default function TermsPage() {
   return (
     <main id="main" className="prose-page mx-auto w-full flex-1 px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-4xl font-semibold tracking-tight text-ink">Terms of Use</h1>
-      <p className="mt-4 text-sm text-muted">Last updated: 28 September 2026</p>
+      <p className="mt-4 text-sm text-muted">Last updated: 6 October 2026</p>
 
       <h2>The service</h2>
       <p>
-        This website provides a free, browser-based image conversion tool. Conversion is performed
-        on your device. The tool is offered as-is, without a guaranteed uptime or specific output
-        quality for every image and browser.
+        This website provides free image conversion, resizing, compression and related utilities.
+        Processing is performed on your device. The tool is offered as-is, without a guaranteed
+        uptime or specific output quality for every image and browser.
       </p>
 
       <h2>Your files</h2>
@@ -36,16 +36,17 @@ export default function TermsPage() {
       <h2>Advertising</h2>
       <p>
         The site may show advertisements from Google AdSense after approval. Ads will not be
-        disguised as download buttons. Until advertising is enabled in production, ad requests are
-        paused in the browser even if the AdSense script loads for consent messaging. Verification
-        files such as ads.txt may be present beforehand.
+        disguised as download buttons. Ad-serving scripts and placements remain disabled until
+        approval and consent configuration are confirmed. Publisher verification metadata and
+        ads.txt may be present beforehand.
       </p>
 
       <h2>No warranty</h2>
       <p>
-        Image conversion depends on your browser. Some formats or very large images may fail. We are
-        not liable for lost files, unexpected output, or device performance issues. Keep copies of
-        originals.
+        Image conversion depends on your browser. Some formats or very large images may fail. Keep
+        copies of originals and inspect downloads before use. Output dimensions and file size do not
+        guarantee acceptance by another website. Nothing in these terms removes rights that
+        applicable law does not allow to be excluded.
       </p>
 
       <h2>Changes</h2>

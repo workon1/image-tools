@@ -33,7 +33,7 @@ export const converterHubContent: ContentSection[] = [
   {
     heading: "How the Image Converter works",
     paragraphs: [
-      "Pick an input image (JPG, PNG, or WebP), choose the output format, adjust quality when the format supports it, and download the result. Under the hood we validate the file type and size, decode it, draw it to a canvas, and call the browser’s encoder. There is no server queue and no account gate. You can convert up to ten files in one batch, each up to 20 MB, with a maximum of 8192 pixels on a side and 25 megapixels total.",
+      "Pick an input image (JPG, PNG, or WebP), choose the output format, adjust quality when the format supports it, and download the result. Under the hood we validate the file type and size, decode it, draw it to a canvas, and call the browser’s encoder. There is no server queue and no account gate. You can select up to ten files and convert them one at a time, each up to 20 MB, with a maximum of 8192 pixels on a side and 25 megapixels total.",
       "Quality sliders apply to JPG and WebP outputs. PNG is lossless, so there is no quality knob—only a larger or smaller file depending on the pixel content. If your browser cannot encode WebP, you will see an error instead of a silent upload somewhere else. That failure mode is intentional: we would rather stop than invent a fake “cloud fallback.”",
     ],
   },

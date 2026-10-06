@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AdSlot } from "@/components/AdSlot";
+import { ToolGuidance } from "@/components/ToolGuidance";
 import { FAQ } from "@/components/FAQ";
 import { JsonLd } from "@/components/JsonLd";
 import { RelatedTools } from "@/components/RelatedTools";
@@ -54,8 +54,8 @@ export function ToolPage({
       <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{description}</p>
       <TrustBadges />
       <div className="mt-8">{children}</div>
-      <AdSlot slot="inline" className="mt-10" />
       {content?.length ? <RichContent sections={content} /> : null}
+      {toolId ? <ToolGuidance id={toolId} /> : null}
       {toolId ? <RelatedTools toolId={toolId} /> : null}
       {faq?.length ? (
         <section className="mt-16">

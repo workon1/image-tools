@@ -55,7 +55,6 @@ export function articleJsonLd(article: {
     description: article.description,
     url: absoluteUrl(article.path),
     dateModified: article.updated,
-    datePublished: article.updated,
     inLanguage: "en",
     isAccessibleForFree: true,
     author: {

@@ -1,198 +1,10 @@
+import { practicalGuides } from "@/content/practicalGuides";
 import type { ContentSection, GuideMeta } from "@/content/types";
 
-export const guides: GuideMeta[] = [
-  {
-    slug: "compress-image-to-100kb",
-    title: "How to Compress an Image to 100 KB",
-    description:
-      "A practical walkthrough for meeting strict 100 KB upload limits on government, exam, and job portals without making the photo unreadable.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "jpg-vs-png-vs-webp",
-    title: "JPG vs PNG vs WebP: Which Format Should You Use?",
-    description:
-      "A direct comparison of the three formats every website and upload form expects, with a decision table and the trade-offs that actually matter.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "convert-jpg-to-png",
-    title: "How to Convert JPG to PNG Without Losing More Quality",
-    description:
-      "What JPG to PNG conversion can and cannot fix, why the file gets bigger, and when the conversion is genuinely worth doing.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "resize-images-for-social-media",
-    title: "How to Resize Images for Social Media",
-    description:
-      "Aspect ratios and pixel dimensions for Instagram, Facebook, LinkedIn, X, YouTube, TikTok, and Pinterest, plus a workflow that avoids distorted faces.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "reduce-photo-size-for-email",
-    title: "How to Reduce Photo Size for Email Attachments",
-    description:
-      "Why mail servers reject large attachments, what size to aim for, and how to shrink a batch of photos without mailing a zip file.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "remove-exif-gps-from-photos",
-    title: "How to Remove EXIF and GPS Data From Photos",
-    description:
-      "What metadata your camera embeds, when it becomes a privacy problem, and how to strip it before you post or send a picture.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "browser-image-privacy",
-    title: "Why Browser-Side Image Tools Are More Private",
-    description:
-      "How local conversion differs from upload-based converters, what each model does with your file, and what still leaves your device.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "image-size-for-website-speed",
-    title: "How to Optimize Images for Website Speed",
-    description:
-      "Image weight is usually the largest part of a page. Here is how to size, format, and compress images so pages load fast on mobile networks.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "passport-photo-size-requirements",
-    title: "Preparing Passport and ID Photos for Online Forms",
-    description:
-      "Common dimension and file-size rules for identity documents, and how to crop and compress a photo so a portal accepts it on the first try.",
-    updated: "2026-09-15",
-  },
-  {
-    slug: "how-to-make-a-favicon",
-    title: "How to Make a Favicon From an Image",
-    description:
-      "Which icon sizes browsers and phones actually request, how to design a mark that survives 16 pixels, and how to install the files.",
-    updated: "2026-09-15",
-  },
-];
+import { guides } from "@/content/guideManifest";
+export { guides } from "@/content/guideManifest";
 
 export const guideContent: Record<string, ContentSection[]> = {
-  "compress-image-to-100kb": [
-    {
-      heading: "Why so many forms demand 100 KB",
-      paragraphs: [
-        "A 100 KB cap looks arbitrary until you consider where it comes from. Government portals, university admission systems, recruitment sites, and exam boards were often built years ago against slow connections and modest storage budgets. Each applicant might submit a photo, a signature, and several document scans. Multiply that by a few million submissions and a generous limit becomes an expensive problem, so the limit is set low and rarely revisited.",
-        "The result is a familiar frustration: a photo straight from a modern phone is typically between two and eight megabytes, which is twenty to eighty times over the limit. The portal rejects it with an unhelpful error, and you are left guessing whether to crop, resize, or re-save. The good news is that reaching 100 KB is almost always possible while keeping the photo perfectly usable, provided you shrink in the right order.",
-      ],
-    },
-    {
-      heading: "Read the requirements before you compress",
-      paragraphs: [
-        "Compression is the last step, not the first. Before you touch any tool, find the page on the portal that lists the photo specification. Most forms state more than a file-size cap, and missing one of the other rules means a rejection even when the bytes are correct.",
-        "Write down every constraint you can find. If the portal specifies minimum dimensions, you cannot shrink the image below them just to hit the size target, which changes your whole approach.",
-      ],
-      bullets: [
-        "Maximum file size, usually stated in KB rather than MB.",
-        "Accepted formats. JPG is nearly universal; PNG is sometimes rejected outright.",
-        "Minimum and maximum pixel dimensions, often something like 200×230 or 350×450.",
-        "Background colour requirements for identity photos, commonly plain white or light blue.",
-        "Whether a separate signature image is required, usually with its own smaller limit.",
-      ],
-    },
-    {
-      heading: "The order that actually works",
-      paragraphs: [
-        "Most people fail at this task because they immediately crush quality on a huge image. Compressing a 4000-pixel photo down to 100 KB forces the encoder to throw away enormous amounts of information, and the result looks blocky and smeared. The fix is to remove unnecessary pixels first, so the compressor has far less to discard.",
-        "Work through these steps in order and you will usually land under the limit with a photo that still looks clean.",
-      ],
-      steps: [
-        "Crop to the subject. For an identity photo this means head and shoulders filling the frame, with empty background removed. Cropping alone can cut file size dramatically because you are literally deleting pixels.",
-        "Resize to the dimensions the form needs, or slightly above them. If the portal displays the photo at 350×450, there is no reason to submit 3000×4000. Use the Image Resizer with aspect ratio locked.",
-        "Compress to the target. Run the Compress to 100 KB tool, which searches encoding settings automatically until the file fits under the cap.",
-        "Verify the result. Check the downloaded file's actual size in your file manager before uploading. Some systems enforce the limit strictly and reject a file at 100.4 KB.",
-        "Open the file and look at it. If the face is unrecognisable or text in a document scan is unreadable, go back and retake or rescan rather than submitting something a reviewer will reject.",
-      ],
-    },
-    {
-      heading: "What 100 KB costs you visually",
-      paragraphs: [
-        "Compression removes the information your eye is least likely to miss, which means fine texture disappears first. At an aggressive target you should expect softer skin detail, slightly muddier hair, and visible banding in smooth gradients such as a plain wall or an overcast sky. Sharp edges and strong contrast survive much better than subtle tonal transitions.",
-        "For an identity thumbnail this is almost always acceptable, because the reviewer only needs to confirm that the photo matches the person. For a document scan the priority is different: text must stay legible. If letters start to blur, increase the dimensions rather than accepting a smaller file, and consider scanning in grayscale, which compresses more efficiently than colour for text.",
-      ],
-    },
-    {
-      heading: "When you cannot reach the target",
-      paragraphs: [
-        "Occasionally a photo resists compression. The usual causes are very large dimensions that you have not reduced, a busy background full of fine detail such as foliage or a bookshelf, or heavy sensor noise from a picture taken in low light. Noise is particularly expensive to store because it looks random to the encoder, so it cannot be compressed away cheaply.",
-        "If you are stuck, retake the photo rather than fighting the file. Stand in even, indirect daylight, put a plain wall behind you, and hold the camera steady. A clean, well-lit photo at modest dimensions compresses to a fraction of the size of a noisy one, and it will look better to whoever reviews it.",
-      ],
-    },
-    {
-      heading: "Doing it privately",
-      paragraphs: [
-        "Identity photos and document scans are exactly the kind of file you should think twice about uploading to an unknown server. The Compress to 100 KB tool on this site performs the entire search in your browser, so the image never travels to us to be processed. If you need a different ceiling, the Compress to 200 KB tool follows the same approach with a higher cap, and the general Image Compressor lets you target any percentage of the original size.",
-      ],
-    },
-  ],
-
-  "jpg-vs-png-vs-webp": [
-    {
-      heading: "Three formats, three different jobs",
-      paragraphs: [
-        "Almost every image you handle on the web is one of three formats, and most confusion comes from treating them as interchangeable. They are not. Each was designed for a different problem, and picking the wrong one means either a bloated file or a visibly damaged image.",
-        "JPEG, usually written JPG, arrived in 1992 and was built for photographs. It uses lossy compression, meaning it permanently discards detail the human eye is unlikely to notice in exchange for a dramatically smaller file. PNG arrived a few years later as a lossless format for graphics, preserving every pixel exactly and adding support for transparency. WebP, released by Google in 2010, is the modern attempt to cover both jobs at once with better compression than either.",
-      ],
-    },
-    {
-      heading: "The quick decision table",
-      paragraphs: [
-        "If you want a single answer without the reasoning, this table covers the overwhelming majority of real cases.",
-      ],
-      table: {
-        caption: "Choosing a format by what you are actually doing",
-        columns: ["What you have", "Best format", "Why"],
-        rows: [
-          ["Photograph for a website", "WebP", "Smallest file at equivalent quality; supported by all current browsers"],
-          ["Photograph for a form or printer", "JPG", "Universally accepted, including by older and offline software"],
-          ["Logo or icon with transparency", "PNG", "Lossless and supports an alpha channel; edges stay crisp"],
-          ["Screenshot containing text", "PNG", "Lossy compression smears small text; lossless keeps it readable"],
-          ["Illustration for a modern website", "WebP", "Keeps transparency and sharp edges at a smaller size than PNG"],
-          ["Master copy you will edit later", "PNG", "No generation loss when you re-save repeatedly"],
-          ["Email attachment", "JPG", "Small and guaranteed to open in any mail client"],
-        ],
-      },
-    },
-    {
-      heading: "Why JPG is still everywhere",
-      paragraphs: [
-        "JPG survives because its compatibility is effectively total. Every browser, operating system, printer driver, photo kiosk, government portal, and decades-old enterprise application can open a JPG. When a form lists accepted formats, JPG is always among them. That reliability is worth more than a few kilobytes in any situation where you cannot control what software the recipient uses.",
-        "Its weaknesses are specific and worth knowing. JPG cannot store transparency, so any transparent area is flattened onto a solid background, usually white. It also loses quality every time you save, which is called generation loss. Opening a JPG, making a small edit, and saving it repeatedly will visibly degrade the image over several cycles, so keep a lossless master if you expect to edit more than once.",
-      ],
-    },
-    {
-      heading: "Why PNG files get so large",
-      paragraphs: [
-        "PNG is lossless, which means it stores enough information to reconstruct the original pixels exactly. For a logo with twelve flat colours, that is extremely efficient, because large uniform areas compress down to almost nothing. For a photograph, where practically every pixel differs slightly from its neighbours, there is very little repetition to exploit, and the file balloons.",
-        "This is why a photo saved as PNG can easily be five to ten times larger than the same photo as JPG at a quality most people cannot distinguish. If you have a large PNG that turns out to be a photograph, converting it to JPG or WebP is usually the single biggest file-size win available to you.",
-      ],
-      bullets: [
-        "PNG excels at: logos, icons, screenshots, diagrams, flat illustrations, anything with transparency.",
-        "PNG is a poor choice for: photographs, scanned pages, and anything destined for an attachment size limit.",
-      ],
-    },
-    {
-      heading: "Where WebP fits now",
-      paragraphs: [
-        "WebP is the format most people should be using for the web and most are not, largely out of habit. It handles both lossy and lossless compression, supports transparency like PNG, and typically produces files noticeably smaller than either JPG or PNG at comparable visual quality. For a content-heavy page, switching images to WebP is often the easiest performance improvement available.",
-        "The remaining friction is not browser support, which has been solid across Chrome, Edge, Firefox, and Safari for years. It is everything outside the browser: some desktop editors, a few print workflows, older intranet applications, and the occasional email client still do not recognise it. The practical rule is to use WebP when you control the destination and know it is a modern web context, and fall back to JPG when you are handing a file to someone else and cannot verify what they will open it with.",
-      ],
-    },
-    {
-      heading: "A note on converting between them",
-      paragraphs: [
-        "Conversion cannot recover information that has already been discarded. Converting a heavily compressed JPG to PNG produces a large, lossless copy of a damaged image, not a repaired one. Similarly, converting JPG to WebP and back to JPG applies lossy compression twice, compounding the artefacts.",
-        "The healthy pattern is to keep one high-quality master, ideally lossless or a camera original, and export from that master to whatever format each destination needs. Convert once, not repeatedly. All of the conversions discussed here are available on this site and run entirely in your browser.",
-      ],
-    },
-  ],
-
   "convert-jpg-to-png": [
     {
       heading: "What the conversion actually does",
@@ -473,62 +285,6 @@ export const guideContent: Record<string, ContentSection[]> = {
     },
   ],
 
-  "image-size-for-website-speed": [
-    {
-      heading: "Images are usually the heaviest thing on a page",
-      paragraphs: [
-        "On a typical content website, images account for the majority of transferred bytes, frequently more than scripts, stylesheets, and fonts combined. That makes them the highest-leverage target for anyone trying to make a site faster, and it also makes them the easiest thing to get badly wrong, because an unoptimised image looks identical to an optimised one until you check the network panel.",
-        "Speed is not only a comfort issue. Slow pages lose visitors before the content appears, and page experience signals feed into how search engines evaluate a site. A page that takes eight seconds to become useful on a mobile connection is effectively invisible to a meaningful share of its potential audience.",
-      ],
-    },
-    {
-      heading: "Serve the size you actually display",
-      paragraphs: [
-        "The most common mistake is uploading camera originals and letting the browser scale them down with CSS. A 4000-pixel-wide photograph displayed in an 800-pixel column still transfers every one of those pixels; the browser downloads the whole file and then throws most of it away during rendering.",
-        "Work out the largest size each image is genuinely displayed at, double it if you want it to stay sharp on high-density screens, and export at that dimension. For a blog body image in a 700-pixel column, exporting at 1400 pixels is generous. Exporting at 4000 wastes roughly ninety percent of the bytes.",
-      ],
-      table: {
-        caption: "Reasonable export widths for common placements",
-        columns: ["Placement", "Display width", "Export width"],
-        rows: [
-          ["Blog body image", "700 px", "1400 px"],
-          ["Full-width hero banner", "1200 px", "2000–2400 px"],
-          ["Card or grid thumbnail", "350 px", "700 px"],
-          ["Avatar or small icon", "80 px", "160 px"],
-          ["Logo in header", "180 px", "360 px or SVG"],
-        ],
-      },
-    },
-    {
-      heading: "Choose the format deliberately",
-      paragraphs: [
-        "After dimensions, format is the next largest factor. Photographs should be WebP where you control the audience, or JPG where compatibility matters more than a few kilobytes. Flat graphics, screenshots with text, and anything needing transparency belong in PNG, or better still in SVG if the artwork is vector-based, since SVG scales infinitely at a tiny size.",
-        "The single biggest win on most sites is finding photographs that were saved as PNG and converting them. A photographic PNG is often five to ten times larger than an equivalent-looking WebP, and these files hide in content libraries for years because nobody checks.",
-      ],
-    },
-    {
-      heading: "Compress with intent, not by reflex",
-      paragraphs: [
-        "Once dimensions and format are right, compression is the finishing step rather than the whole strategy. Aiming for roughly sixty to seventy percent of the original file size usually produces no visible difference on a photograph viewed at normal size. Pushing much harder starts to show as banding in skies and mushy detail in foliage or hair.",
-        "Compress the correctly sized export, not the original. Compressing a 4000-pixel file to hit a small target forces brutal quality settings; resizing to 1400 pixels first and then compressing gently achieves a smaller file that looks considerably better.",
-      ],
-      steps: [
-        "Resize the image to roughly twice its display width.",
-        "Convert to WebP for photographs, or keep PNG for graphics with text or transparency.",
-        "Compress to around sixty to seventy percent with the Image Compressor.",
-        "Compare the result against the original at full size before publishing.",
-        "Set explicit width and height attributes in your markup so the browser reserves space and the page does not jump as images load.",
-      ],
-    },
-    {
-      heading: "Things worth doing in your markup",
-      paragraphs: [
-        "File preparation only gets you part of the way. Add loading equals lazy to images below the initial viewport so the browser defers fetching them until the reader scrolls near. Leave your main hero image eager, because lazy-loading the first thing a visitor sees delays the metric that matters most.",
-        "Always declare width and height, or an aspect ratio in CSS. Without them the browser cannot reserve space, and content shifts downward as each image arrives, which is both irritating to read and actively penalised as a layout-stability problem. If your platform supports responsive image sets, provide several widths and let the browser pick, rather than sending a desktop-sized file to a phone.",
-      ],
-    },
-  ],
-
   "passport-photo-size-requirements": [
     {
       heading: "Why identity photos get rejected",
@@ -636,7 +392,7 @@ export const guideContent: Record<string, ContentSection[]> = {
     {
       heading: "Generating and installing the files",
       paragraphs: [
-        "The Favicon Generator on this site takes a square source image, crops from the centre, and exports the common sizes along with a favicon.ico, all in your browser. Start from the largest, cleanest version of your mark you have, ideally at least 512 pixels square, because scaling down produces far better results than scaling up.",
+        "The Favicon Generator on this site takes a square source image, crops from the centre, and exports 16, 32, 48 and 180 pixel PNG files along with a favicon.ico, all in your browser. Start from the largest, cleanest version of your mark you have, ideally at least 512 pixels square, because scaling down produces far better results than scaling up.",
         "Installation depends on your stack, but the general shape is the same. Place favicon.ico at the site root, since some browsers and crawlers request that exact path regardless of what your markup says, and reference the PNG sizes from your HTML head or your framework's metadata configuration.",
       ],
       steps: [
@@ -644,7 +400,7 @@ export const guideContent: Record<string, ContentSection[]> = {
         "Run it through the Favicon Generator and download the exported set.",
         "Put favicon.ico in your site root so requests to /favicon.ico succeed.",
         "Add link elements for the PNG sizes and the Apple touch icon in your document head.",
-        "List the 192 and 512 pixel icons in your web app manifest if you have one.",
+        "For a web app manifest, generate separate 192 and 512 pixel icons with Image Resizer; the favicon tool does not export those sizes.",
         "Load the site in a private window and check the tab, because browsers cache favicons aggressively and you may otherwise keep seeing the old one.",
       ],
     },
@@ -656,6 +412,7 @@ export const guideContent: Record<string, ContentSection[]> = {
       ],
     },
   ],
+  ...practicalGuides,
 };
 
 export function getGuide(slug: string): GuideMeta | undefined {

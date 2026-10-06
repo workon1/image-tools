@@ -1,9 +1,4 @@
-/**
- * Regions where consent must be collected before analytics or advertising
- * storage is allowed: the EEA, the UK, and Switzerland. Google's certified CMP
- * shows its message to exactly these visitors, so Consent Mode defaults are
- * scoped to the same list.
- */
+// Reference region list; defaults below deliberately deny storage worldwide.
 export const CONSENT_REQUIRED_REGIONS = [
   "AT",
   "BE",
@@ -40,11 +35,7 @@ export const CONSENT_REQUIRED_REGIONS = [
 ] as const;
 
 export function consentModeSnippet(): string {
-  const regions = JSON.stringify([...CONSENT_REQUIRED_REGIONS]);
-
   return `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${regions},wait_for_update:500});
-gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
-gtag('set','ads_data_redaction',true);
-gtag('set','url_passthrough',true);`;
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+gtag('set','ads_data_redaction',true);`;
 }

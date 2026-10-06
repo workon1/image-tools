@@ -1,0 +1,129 @@
+{
+  "measuredOn": "2026-10-06",
+  "browser": "154.0.8037.98",
+  "method": "Synthetic 1200×800 Canvas fixtures; browser Canvas encoders; 80% quality except PNG and target search. Not a photo benchmark.",
+  "results": [
+    {
+      "sample": "texture",
+      "inputBytes": 2457363,
+      "output": "texture-80.jpg",
+      "outputBytes": 463140,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "texture",
+      "inputBytes": 2457363,
+      "output": "texture-80.png",
+      "outputBytes": 2457363,
+      "format": "png",
+      "width": 1200,
+      "height": 800,
+      "quality": null
+    },
+    {
+      "sample": "texture",
+      "inputBytes": 2457363,
+      "output": "texture-80.webp",
+      "outputBytes": 472872,
+      "format": "webp",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "graphic",
+      "inputBytes": 38173,
+      "output": "graphic-80.jpg",
+      "outputBytes": 22329,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "graphic",
+      "inputBytes": 38173,
+      "output": "graphic-80.png",
+      "outputBytes": 38173,
+      "format": "png",
+      "width": 1200,
+      "height": 800,
+      "quality": null
+    },
+    {
+      "sample": "graphic",
+      "inputBytes": 38173,
+      "output": "graphic-80.webp",
+      "outputBytes": 8442,
+      "format": "webp",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "transparent",
+      "inputBytes": 38158,
+      "output": "transparent-80.jpg",
+      "outputBytes": 22310,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "transparent",
+      "inputBytes": 38158,
+      "output": "transparent-80.png",
+      "outputBytes": 38158,
+      "format": "png",
+      "width": 1200,
+      "height": 800,
+      "quality": null
+    },
+    {
+      "sample": "transparent",
+      "inputBytes": 38158,
+      "output": "transparent-80.webp",
+      "outputBytes": 8554,
+      "format": "webp",
+      "width": 1200,
+      "height": 800,
+      "quality": 80
+    },
+    {
+      "sample": "target-size",
+      "inputBytes": 733759,
+      "output": "texture-100kb.jpg",
+      "outputBytes": 99526,
+      "target": 100000,
+      "quality": 15,
+      "width": 1200,
+      "height": 800
+    },
+    {
+      "sample": "target-size",
+      "inputBytes": 733759,
+      "output": "texture-200kb.jpg",
+      "outputBytes": 193521,
+      "target": 200000,
+      "quality": 28,
+      "width": 1200,
+      "height": 800
+    }
+  ],
+  "checks": {
+    "impossible": true,
+    "invalid": true,
+    "oversized": true,
+    "transparency": true,
+    "exactResize": true,
+    "rotation": true,
+    "exifOrientation": true,
+    "exifRemoved": true,
+    "padded20MiB": true,
+    "excessiveDimensions": true
+  }
+}

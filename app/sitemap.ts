@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const unique = [...new Set(pages)];
   return unique.map((path) => ({
     url: path === "/" ? siteConfig.url : `${siteConfig.url}${path}`,
-    lastModified: new Date("2026-09-03"),
+    lastModified: guides.find((guide) => path === `/guides/${guide.slug}`)?.updated,
     changeFrequency:
       path === "/" || path === routes.converter || path.startsWith("/guides")
         ? "weekly"

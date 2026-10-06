@@ -35,9 +35,7 @@ export function ImageCompressorTool({
   const selection = useImageSelection({ toolId, lockedInput });
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage
-    ? `${activeImage.file.name}-${activeImage.file.size}-${activeImage.format}`
-    : "none";
+  const imageKey = activeImage?.id ?? "none";
   const [outputFormat, setOutputFormat] = useKeyedState<ImageFormat>(
     imageKey,
     activeImage?.format === "png" ? "jpeg" : (activeImage?.format ?? "jpeg"),

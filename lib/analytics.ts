@@ -1,3 +1,5 @@
+import { tools } from "@/tools/registry";
+import { guides } from "@/content/guideManifest";
 import { features } from "@/config/features";
 import { isDev } from "@/lib/logger";
 
@@ -13,7 +15,8 @@ export type AnalyticsEventName =
   | "processing_completed"
   | "conversion_failed"
   | "processing_failed"
-  | "download_clicked";
+  | "download_clicked"
+  | "guide_to_tool_click";
 
 export type AnalyticsPayload = Record<string, string | number | boolean>;
 
@@ -21,7 +24,34 @@ type AnalyticsProvider = {
   track(event: AnalyticsEventName, payload?: AnalyticsPayload): void;
 };
 
-const BLOCKED_KEYS = /filename|file_name|name|src|data|base64|email|path|title/i;
+const TOOL_IDS = new Set(tools.map((tool) => tool.id));
+const GUIDE_IDS = new Set(guides.map((guide) => guide.slug));
+const ROUTES = new Set([
+  "/",
+  "/tools",
+  "/guides",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/licenses",
+  "/do-not-sell",
+  ...tools.map((tool) => tool.href),
+  ...guides.map((guide) => `/guides/${guide.slug}`),
+]);
+const FORMATS = new Set(["jpeg", "png", "webp", "heic", "ico", "base64"]);
+const REASONS = new Set([
+  "unsupported_type",
+  "file_too_large",
+  "empty_file",
+  "corrupt_image",
+  "dimensions_too_large",
+  "too_many_files",
+  "conversion_failed",
+  "format_unsupported_by_browser",
+  "cancelled",
+  "decode_failed",
+]);
 
 declare global {
   interface Window {
@@ -34,9 +64,16 @@ export function sanitizePayload(payload?: AnalyticsPayload): AnalyticsPayload | 
   if (!payload) return undefined;
   const next: AnalyticsPayload = {};
   for (const [key, value] of Object.entries(payload)) {
-    if (BLOCKED_KEYS.test(key)) continue;
-    if (typeof value === "string" && value.length > 64) continue;
-    next[key] = value;
+    if (key === "tool" && typeof value === "string" && TOOL_IDS.has(value)) next[key] = value;
+    if (key === "guide" && typeof value === "string" && GUIDE_IDS.has(value)) next[key] = value;
+    if (key === "route" && typeof value === "string" && ROUTES.has(value)) next[key] = value;
+    if (key === "reason" && typeof value === "string" && REASONS.has(value)) next[key] = value;
+    if (
+      ["format", "input_format", "output_format"].includes(key) &&
+      typeof value === "string" &&
+      FORMATS.has(value)
+    )
+      next[key] = value;
   }
   return next;
 }
@@ -82,16 +119,12 @@ const EVENT_ALIASES: Partial<Record<AnalyticsEventName, AnalyticsEventName[]>> =
 };
 
 const provider = createProvider();
-const sendAliases = features.analytics.provider === "console";
 
 export function track(event: AnalyticsEventName, payload?: AnalyticsPayload): void {
   const sanitized = sanitizePayload(payload);
+  if (event === "page_view" && !sanitized?.route) return;
   try {
-    provider.track(event, sanitized);
-    if (!sendAliases) return;
-    for (const alias of EVENT_ALIASES[event] ?? []) {
-      provider.track(alias, sanitized);
-    }
+    provider.track(EVENT_ALIASES[event]?.[0] ?? event, sanitized);
   } catch (error) {
     if (isDev()) {
       console.warn("[analytics] tracking failed", error);

@@ -4,6 +4,18 @@ import { getGuide, guideContent, guides } from "@/content/guides";
 import { createPageMetadata } from "@/lib/seo";
 
 const toolLinksBySlug: Record<string, { href: string; label: string }[]> = {
+  "resizing-vs-compression": [
+    { href: "/image-resizer", label: "Resize to exact dimensions" },
+    { href: "/compress-to-100kb", label: "Meet a byte limit" },
+  ],
+  "blurry-after-resizing": [
+    { href: "/image-resizer", label: "Image Resizer" },
+    { href: "/image-converter", label: "Compare output formats" },
+  ],
+  "image-upload-errors": [
+    { href: "/image-converter", label: "Convert the actual format" },
+    { href: "/compress-to-100kb", label: "Reduce file size" },
+  ],
   "compress-image-to-100kb": [
     { href: "/compress-to-100kb", label: "Compress to 100 KB" },
     { href: "/compress-to-200kb", label: "Compress to 200 KB" },

@@ -10,6 +10,7 @@ import { validateImageFiles, type ValidatedImage } from "@/lib/imageValidation";
 import { logError } from "@/lib/logger";
 
 export type SelectedImage = ValidatedImage & {
+  id: string;
   width: number;
   height: number;
 };
@@ -29,9 +30,17 @@ export function useImageSelection({ toolId, lockedInput }: Options) {
     track("tool_loaded", { tool: toolId });
   }, [toolId]);
 
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+    },
+    [],
+  );
+
   const activeImage = images[activeIndex] ?? null;
 
   const setActiveIndex = useCallback((index: number) => {
+    abortRef.current?.abort();
     setActiveIndexState(index);
   }, []);
 
@@ -45,6 +54,8 @@ export function useImageSelection({ toolId, lockedInput }: Options) {
 
   const selectFiles = useCallback(
     async (files: File[]) => {
+      if (!files.length) return;
+      abortRef.current?.abort();
       const result = await validateImageFiles(files);
       const nextErrors = [...result.errors];
       if (result.skippedForLimit) {
@@ -78,7 +89,7 @@ export function useImageSelection({ toolId, lockedInput }: Options) {
       for (const item of matching) {
         try {
           const dimensions = await inspectImageFile(item.file);
-          inspected.push({ ...item, ...dimensions });
+          inspected.push({ ...item, ...dimensions, id: crypto.randomUUID() });
         } catch (error) {
           logError("inspectImageFile", error);
           nextErrors.push(getUserErrorMessage(error));
@@ -120,5 +131,6 @@ export function useImageSelection({ toolId, lockedInput }: Options) {
     selectFiles,
     reset,
     beginTask,
+    cancelTask: () => abortRef.current?.abort(),
   };
 }

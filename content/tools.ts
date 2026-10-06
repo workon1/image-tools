@@ -24,8 +24,8 @@ export const conversionPairContent: Record<string, ContentSection[]> = {
     {
       heading: "Why convert PNG to JPG",
       paragraphs: [
-        "PNG screenshots and exports are often huge because every pixel is preserved. JPG is almost always smaller for photos and soft gradients, which makes it the better choice for blogs, email, and forms that reject multi‑megabyte PNGs. The important trade-off: JPG has no alpha channel. Transparent areas become white in this tool so the result remains a valid JPEG.",
-        "If you need a small file and the image has transparency you must keep, convert PNG to WebP instead. If the destination only accepts JPG, flatten on a background color you can live with (here, white) before upload.",
+        "PNG screenshots and exports are often huge because every pixel is preserved. JPG is almost always smaller for photos and soft gradients, which makes it the better choice for blogs, email, and forms that reject multi‑megabyte PNGs. The important trade-off: JPG has no alpha channel. Transparent areas use your selected background color (white by default).",
+        "If you need a small file and the image has transparency you must keep, convert PNG to WebP instead. If the destination only accepts JPG, flatten on a background color you can live with (white by default) before upload.",
       ],
     },
     {

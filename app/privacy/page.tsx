@@ -14,13 +14,14 @@ export default function PrivacyPage() {
   return (
     <main id="main" className="prose-page mx-auto w-full flex-1 px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-4xl font-semibold tracking-tight text-ink">Privacy Policy</h1>
-      <p className="mt-4 text-sm text-muted">Last updated: 28 September 2026</p>
+      <p className="mt-4 text-sm text-muted">Last updated: 6 October 2026</p>
 
       <h2>Who operates this site</h2>
       <p>
-        ImageReshaper is operated as a free browser-based image utility at {env.siteUrl}. For privacy
-        questions, email {email ? <a href={`mailto:${email}`}>{email}</a> : "us via the contact page"}.
-        We do not require accounts. There is no separate user profile database.
+        ImageReshaper is operated as a free browser-based image utility at {env.siteUrl}. For
+        privacy questions, email{" "}
+        {email ? <a href={`mailto:${email}`}>{email}</a> : "us via the contact page"}. We do not
+        require accounts. There is no separate user profile database.
       </p>
 
       <h2>How We Handle Your Images</h2>
@@ -44,66 +45,44 @@ export default function PrivacyPage() {
         <li>User accounts or profiles</li>
       </ul>
 
-      <h2>Analytics</h2>
+      <h2>Analytics and consent</h2>
       <p>
-        When analytics is enabled, we use Google Analytics 4 to understand how visitors use
-        ImageReshaper and to improve the website. Measurement is configured with Google Consent Mode
-        so advertising and analytics storage defaults to denied in the European Economic Area, the
-        United Kingdom, and Switzerland until a consent choice updates those settings.
+        Analytics is optional. In this version, Google Analytics 4 stays disabled unless a consent
+        manager has been configured and verified by the operator. When enabled, it records known
+        public page routes, tool identifiers, format choices, processing success or failure
+        categories, download-button clicks and guide-to-tool clicks. It does not receive image
+        files, filenames, pixels or embedded metadata from our tools.
       </p>
-      <p>Analytics may collect information such as:</p>
-      <ul>
-        <li>Pages visited</li>
-        <li>Tools used</li>
-        <li>General device and browser information</li>
-        <li>Approximate location derived from IP address</li>
-        <li>Referring website</li>
-        <li>Interaction and usage events</li>
-      </ul>
       <p>
-        Analytics does not receive your image files, image pixels, or image contents. Loading the
-        analytics script still involves a network request to Google, which is separate from image
-        processing. See{" "}
-        <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">
-          Google&apos;s Privacy Policy
-        </a>
-        .
+        Google may also receive browser, network and referrer information when its scripts load. The
+        site starts with analytics and advertising storage denied worldwide. Consent Mode is not a
+        consent banner and may permit cookieless requests; loading Google scripts involves
+        communication with Google even before storage is granted. See{" "}
+        <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.
       </p>
-
       <h2>Advertising</h2>
       <p>
-        ImageReshaper may display advertisements from Google AdSense once the site is approved and
-        advertising is enabled. Until display ads are enabled, we may still load the AdSense script
-        so Google&apos;s consent message can run for analytics, while ad requests stay paused. When
-        ads are active, Google and its partners may use cookies or similar technologies to deliver,
-        measure, and (where allowed) personalize advertisements.
+        Ad serving is disabled until approval, placement configuration and consent checks are
+        complete. A publisher verification meta tag and ads.txt record identify our AdSense account;
+        they do not themselves serve ads. When enabled, this version has a labeled placement after
+        guide content, separate from upload and download controls.
       </p>
       <p>
-        Depending on your location and applicable privacy requirements, you may be asked for consent
-        before certain advertising cookies or personalization technologies are used.
+        Google and its advertising partners may use cookies and identifiers when allowed. Before
+        enabling ads, the operator must publish and test the relevant certified consent-management
+        message. Image contents are not sent to advertising providers by our image tools.
+      </p>
+      <h2>Cookies and choices</h2>
+      <p>
+        When the configured Google consent message is available, Cookie settings in the footer
+        reopens it. If a message is unavailable, storage defaults remain denied; browser settings
+        also let you restrict cookies. A configured script URL alone is not proof that consent
+        choices are being collected correctly.
       </p>
       <p>
-        Advertising providers do not receive your selected image files or image contents from
-        ImageReshaper.
-      </p>
-
-      <h2>Cookies and Similar Technologies</h2>
-      <p>ImageReshaper and its third-party service providers may use cookies and similar technologies for:</p>
-      <ul>
-        <li>Website functionality</li>
-        <li>Analytics (Google Analytics 4, when enabled)</li>
-        <li>Advertising (Google AdSense, when enabled)</li>
-        <li>Security and measuring website performance</li>
-      </ul>
-      <p>
-        In the European Economic Area, the United Kingdom, and Switzerland we apply Google Consent
-        Mode defaults that deny analytics and advertising storage until consent is updated. We load
-        Google&apos;s AdSense script so its certified consent message (Funding Choices) can appear
-        for those visitors even while display ads are paused. When that message is available, a
-        &ldquo;Cookie settings&rdquo; control appears in the footer so you can change those choices.
-        If that control is not shown, manage or restrict cookies through your browser settings.
-        Outside those regions, browser settings and the{" "}
-        <a href="/do-not-sell">Do Not Sell or Share</a> page remain the primary controls.
+        Global Privacy Control is treated as a request to deny advertising storage and
+        personalization. The operator must also configure the consent provider to preserve that
+        choice. Contact us if a privacy control does not work as expected.
       </p>
 
       <h2>Hosting and Server Logs</h2>
@@ -122,8 +101,8 @@ export default function PrivacyPage() {
         If you email {email ? <a href={`mailto:${email}`}>{email}</a> : "us"}, we receive the
         message contents, your email address, and any attachments you choose to send. We use that
         information only to respond to your inquiry and keep it only as long as needed for that
-        purpose. Prefer not to attach identity documents or photos you would not want retained in
-        an inbox.
+        purpose. Prefer not to attach identity documents or photos you would not want retained in an
+        inbox.
       </p>
 
       <h2>Third-Party Services</h2>
@@ -174,7 +153,7 @@ export default function PrivacyPage() {
         We do not sell personal information for money. Analytics and advertising partners such as
         Google may process identifiers in ways California law treats as a &ldquo;sale&rdquo; or
         &ldquo;sharing&rdquo; for cross-context behavioral advertising. California residents can
-        opt out on our{" "}
+        find contact and browser preference information on our{" "}
         <a href="/do-not-sell">Do Not Sell or Share My Personal Information</a> page. We also honor
         Global Privacy Control (GPC) signals by denying ad storage, ad user data, and ad
         personalization under Consent Mode.
@@ -191,8 +170,8 @@ export default function PrivacyPage() {
       <p>
         Some tools load open-source libraries in your browser (for example, an HEIC decoder under
         LGPL-3.0). Those libraries run locally to transform files you select; they are not used to
-        upload your images to ImageReshaper. See the{" "}
-        <a href="/licenses">third-party licenses</a> page for notices and source links.
+        upload your images to ImageReshaper. See the <a href="/licenses">third-party licenses</a>{" "}
+        page for notices and source links.
       </p>
 
       <h2>Changes to This Policy</h2>

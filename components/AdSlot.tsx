@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AdSenseScript } from "@/components/AdSenseScript";
 import { features } from "@/config/features";
 
 type AdSlotName = "header" | "sidebar" | "inline" | "footer";
@@ -51,8 +52,10 @@ export function AdSlot({ slot, className }: AdSlotProps) {
 
   return (
     <aside data-ad-slot={slot} aria-label="Advertisement" className={className}>
+      <p className="mb-2 text-center text-xs text-muted">Advertisement</p>
+      <AdSenseScript />
       <ins
-        className="adsbygoogle block min-h-[90px] w-full overflow-hidden rounded-2xl border border-line bg-surface"
+        className="adsbygoogle block min-h-[280px] w-full overflow-hidden rounded-2xl border border-line bg-surface"
         style={{ display: "block" }}
         data-ad-client={clientId}
         data-ad-slot={adSlotId}

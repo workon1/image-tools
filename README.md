@@ -55,7 +55,7 @@ No WASM encoder and no server round-trip.
 5. Offer a local blob download.
 6. Revoke object URLs and reset canvas dimensions so memory can be released.
 
-Quality (10–100, default 80) applies to JPG and WebP. PNG is lossless; the UI explains that the slider does not apply. Transparent pixels become white when converting to JPG.
+Quality (10–100, default 80) applies to JPG and WebP. PNG is lossless; the UI explains that the slider does not apply. Transparent pixels use your chosen JPG background color (white by default).
 
 ### Browser APIs and limits
 
@@ -133,19 +133,16 @@ Build, then publish the `out/` directory. Set `NEXT_PUBLIC_SITE_URL` at build ti
 
 ## Environment variables
 
-See `.env.example`. All values are `NEXT_PUBLIC_*` because this MVP has no secret server.
+See `.env.example`. Public settings are compiled at build time; rebuild after changing them. Keep all private credentials out of `NEXT_PUBLIC_*`.
 
-| Variable                         | Purpose                                                      |
-| -------------------------------- | ------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`           | Canonical site origin                                        |
-| `NEXT_PUBLIC_CONTACT_EMAIL`      | Optional address on `/contact`                               |
-| `NEXT_PUBLIC_ANALYTICS_ENABLED`  | Turn analytics on                                            |
-| `NEXT_PUBLIC_ANALYTICS_PROVIDER` | `none` or `console`                                          |
-| `NEXT_PUBLIC_ADS_ENABLED`        | Reveal `AdSlot` (still empty until you implement a provider) |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`  | Reserved                                                     |
-| `NEXT_PUBLIC_PREMIUM_ENABLED`    | Reserved                                                     |
-| `NEXT_PUBLIC_API_ENABLED`        | Reserved                                                     |
-| `NEXT_PUBLIC_AFFILIATE_ENABLED`  | Reserved                                                     |
+- `NEXT_PUBLIC_SITE_URL`: canonical origin, `https://imagereshaper.com` in production.
+- `NEXT_PUBLIC_CONTACT_EMAIL`: configured public contact mailbox.
+- `NEXT_PUBLIC_ANALYTICS_ENABLED`, `NEXT_PUBLIC_ANALYTICS_PROVIDER` (`none`, `console`, `ga4`) and `NEXT_PUBLIC_GA_MEASUREMENT_ID`: analytics configuration.
+- `NEXT_PUBLIC_CMP_SCRIPT_URL`: exact published Google Funding Choices HTTPS script URL. No URL is guessed for the owner.
+- `NEXT_PUBLIC_CONSENT_CONFIGURED`: leave false until consent updates, denial, revocation and GPC have been tested. Third-party analytics and ads remain disabled without this configuration.
+- `NEXT_PUBLIC_ADSENSE_CLIENT_ID`: real publisher ID, used in verification metadata. The static `public/ads.txt` retains the supplied seller record.
+- `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_ADS_APPROVED`, `NEXT_PUBLIC_ADSENSE_INLINE_SLOT`: ad serving additionally requires approval confirmation and a real placement ID. Default off.
+- Premium, API and affiliate flags are reserved and unused.
 
 ## How to add another image tool
 
@@ -155,26 +152,35 @@ See `.env.example`. All values are `NEXT_PUBLIC_*` because this MVP has no secre
 4. Create `app/image-resizer/page.tsx` with `createPageMetadata`.
 5. Keep processing in the browser unless a future tool truly cannot.
 
-## How to add analytics
+## Analytics and consent
 
-1. Set `NEXT_PUBLIC_ANALYTICS_ENABLED=true`.
-2. Implement a provider in `lib/analytics.ts` (Plausible, a custom endpoint, etc.).
-3. Keep using `track()` from the tool code. Do not pass filenames or image data.
+The existing `track()` abstraction supports GA4, a local console provider, and a no-op provider. It permits only known route/tool/guide identifiers, format enums and safe error categories. It drops filenames, image content, dimensions, arbitrary strings and embedded metadata. Download events record a button click; browsers do not confirm a completed save to the app.
 
-`NEXT_PUBLIC_ANALYTICS_PROVIDER=console` logs events in the browser console for local checks.
+Consent Mode starts with denied storage worldwide. Publish and verify the consent provider before setting `NEXT_PUBLIC_CONSENT_CONFIGURED=true`; advanced Consent Mode can still send cookieless requests when storage is denied. Review GA4 automatic/enhanced measurement and retention in the account. See `docs/adsense-readiness.md` for configuration boundaries.
 
-## How to enable ads later
+## Advertising
 
-`AdSlot` already exists. With `NEXT_PUBLIC_ADS_ENABLED=false` it renders nothing and does not affect layout.
+Verification metadata and ads.txt are separate from ad serving. No ad-serving script loads with the default configuration. A labeled, reserved placement is available after guide content; tool and error pages have no ad slots. Ad serving needs owner-confirmed approval, a real inline slot, and verified consent configuration. Account Auto Ads settings must also be disabled or appropriately excluded before enabling this controlled placement.
 
-When you are ready:
+## Guides and reproducible examples
 
-1. Set `NEXT_PUBLIC_ADS_ENABLED=true`.
-2. Place `<AdSlot slot="inline" />` where you want a region.
-3. Teach `AdSlot` to load your provider (for example AdSense) using `NEXT_PUBLIC_ADSENSE_CLIENT_ID`.
-4. Do not load ad scripts until that flag is on.
+Guide metadata is in `content/guideManifest.ts`; supporting sections are in `content/guides.ts` and `content/practicalGuides.ts`. Server rendering keeps instructions, examples and contextual links readable without JavaScript. `content/exampleResults.json` records actual encodings from original programmatically generated samples. Synthetic texture is explicitly not presented as a photo benchmark.
 
-Premium features, an API, and affiliate links have flags in `config/features.ts` and are unused in the MVP.
+To regenerate examples with Chrome and a test-only Playwright installation:
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright node scripts/measure-images.cjs
+```
+
+Start the production server on port 3100 and run:
+
+```bash
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright node scripts/verify-production.cjs
+```
+
+`TEST_BASE_URL` can change the local test origin. These runners use existing esbuild from the dependency tree; no browser automation package is sent to site visitors. Browser results are saved to `docs/browser-validation.json`. Native iPhone/Android camera and save-to-device behavior still require physical-device testing.
+
+The security patch is Next.js 16.3.8. This environment verified a production build using `npm run build -- --webpack` after a Turbopack worker-port restriction. Use the normal build on an unrestricted deployment environment or the supported webpack option if needed.
 
 ## Scripts
 

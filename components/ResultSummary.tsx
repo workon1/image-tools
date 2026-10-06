@@ -30,9 +30,9 @@ export function ResultSummary({
       </p>
       {targetBytes != null ? (
         <p className="mt-2 text-sm leading-6 text-muted">
-          Target was {formatFileSize(targetBytes)}
+          Target was {targetBytes.toLocaleString("en-US")} bytes
           {targetPercent != null ? ` (${targetPercent}% of original)` : ""}. Result is{" "}
-          {formatFileSize(convertedBytes)} ({actualPercent}% of original)
+          {convertedBytes.toLocaleString("en-US")} bytes ({actualPercent}% of original)
           {convertedBytes <= targetBytes
             ? ", at or under the cap."
             : ". We couldn’t stay under the cap without more shrinking."}

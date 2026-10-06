@@ -1,0 +1,226 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "title": "Resize, Compress & Convert Images Online – Image Reshaper"
+    },
+    {
+      "path": "/image-converter",
+      "status": 200,
+      "title": "Image Converter – JPG, PNG & WebP · Image Reshaper"
+    },
+    {
+      "path": "/tools",
+      "status": 200,
+      "title": "Available Image Tools · Image Reshaper"
+    },
+    {
+      "path": "/guides",
+      "status": 200,
+      "title": "Image Guides · Image Reshaper"
+    },
+    {
+      "path": "/guides/compress-image-to-100kb",
+      "status": 200,
+      "title": "How to Reduce an Image Below 100 KB or 200 KB · Image Reshaper"
+    },
+    {
+      "path": "/guides/jpg-vs-png-vs-webp",
+      "status": 200,
+      "title": "JPG vs PNG vs WebP: Which Format Should You Use? · Image Reshaper"
+    },
+    {
+      "path": "/guides/convert-jpg-to-png",
+      "status": 200,
+      "title": "How to Convert JPG to PNG Without Losing More Quality · Image Reshaper"
+    },
+    {
+      "path": "/guides/resize-images-for-social-media",
+      "status": 200,
+      "title": "How to Resize Images for Social Media · Image Reshaper"
+    },
+    {
+      "path": "/guides/reduce-photo-size-for-email",
+      "status": 200,
+      "title": "How to Reduce Photo Size for Email Attachments · Image Reshaper"
+    },
+    {
+      "path": "/guides/remove-exif-gps-from-photos",
+      "status": 200,
+      "title": "How to Remove EXIF and GPS Data From Photos · Image Reshaper"
+    },
+    {
+      "path": "/guides/browser-image-privacy",
+      "status": 200,
+      "title": "Why Browser-Side Image Tools Are More Private · Image Reshaper"
+    },
+    {
+      "path": "/guides/image-size-for-website-speed",
+      "status": 200,
+      "title": "How to Optimize Images for Website Speed · Image Reshaper"
+    },
+    {
+      "path": "/guides/passport-photo-size-requirements",
+      "status": 200,
+      "title": "Preparing Passport and ID Photos for Online Forms · Image Reshaper"
+    },
+    {
+      "path": "/guides/how-to-make-a-favicon",
+      "status": 200,
+      "title": "How to Make a Favicon From an Image · Image Reshaper"
+    },
+    {
+      "path": "/guides/resizing-vs-compression",
+      "status": 200,
+      "title": "Resizing vs Compression: Pixels and File Size Explained · Image Reshaper"
+    },
+    {
+      "path": "/guides/blurry-after-resizing",
+      "status": 200,
+      "title": "Why Does My Image Look Blurry After Resizing? · Image Reshaper"
+    },
+    {
+      "path": "/guides/image-upload-errors",
+      "status": 200,
+      "title": "Fix Image Upload Errors: File Size, Dimensions and Format · Image Reshaper"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "title": "Privacy Policy · Image Reshaper"
+    },
+    {
+      "path": "/do-not-sell",
+      "status": 200,
+      "title": "Do Not Sell or Share My Personal Information · Image Reshaper"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "title": "Terms of Use · Image Reshaper"
+    },
+    {
+      "path": "/licenses",
+      "status": 200,
+      "title": "Third-Party Licenses · Image Reshaper"
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "title": "Contact · Image Reshaper"
+    },
+    {
+      "path": "/about",
+      "status": 200,
+      "title": "About Image Reshaper · Image Reshaper"
+    },
+    {
+      "path": "/jpg-to-png",
+      "status": 200,
+      "title": "Convert JPG to PNG Online · Image Reshaper"
+    },
+    {
+      "path": "/png-to-jpg",
+      "status": 200,
+      "title": "Convert PNG to JPG Online · Image Reshaper"
+    },
+    {
+      "path": "/jpg-to-webp",
+      "status": 200,
+      "title": "Convert JPG to WebP Online · Image Reshaper"
+    },
+    {
+      "path": "/webp-to-jpg",
+      "status": 200,
+      "title": "Convert WebP to JPG Online · Image Reshaper"
+    },
+    {
+      "path": "/png-to-webp",
+      "status": 200,
+      "title": "Convert PNG to WebP Online · Image Reshaper"
+    },
+    {
+      "path": "/webp-to-png",
+      "status": 200,
+      "title": "Convert WebP to PNG Online · Image Reshaper"
+    },
+    {
+      "path": "/heic-to-jpg",
+      "status": 200,
+      "title": "HEIC to JPG Converter · Image Reshaper"
+    },
+    {
+      "path": "/image-resizer",
+      "status": 200,
+      "title": "Image Resizer · Image Reshaper"
+    },
+    {
+      "path": "/image-compressor",
+      "status": 200,
+      "title": "Image Compressor · Image Reshaper"
+    },
+    {
+      "path": "/compress-to-100kb",
+      "status": 200,
+      "title": "Compress Image to 100 KB · Image Reshaper"
+    },
+    {
+      "path": "/compress-to-200kb",
+      "status": 200,
+      "title": "Compress Image to 200 KB · Image Reshaper"
+    },
+    {
+      "path": "/compress-jpg",
+      "status": 200,
+      "title": "Compress JPG Images Online · Image Reshaper"
+    },
+    {
+      "path": "/compress-png",
+      "status": 200,
+      "title": "Compress PNG Images Online · Image Reshaper"
+    },
+    {
+      "path": "/compress-webp",
+      "status": 200,
+      "title": "Compress WebP Images Online · Image Reshaper"
+    },
+    {
+      "path": "/image-cropper",
+      "status": 200,
+      "title": "Image Cropper · Image Reshaper"
+    },
+    {
+      "path": "/image-rotate",
+      "status": 200,
+      "title": "Rotate and Flip Image Online · Image Reshaper"
+    },
+    {
+      "path": "/remove-image-metadata",
+      "status": 200,
+      "title": "Remove Image Metadata Online · Image Reshaper"
+    },
+    {
+      "path": "/image-to-base64",
+      "status": 200,
+      "title": "Image to Base64 · Image Reshaper"
+    },
+    {
+      "path": "/favicon-generator",
+      "status": 200,
+      "title": "Favicon Generator · Image Reshaper"
+    }
+  ],
+  "checks": [
+    "All sitemap pages: 200, one H1, unique title/description, canonical, OG, parseable JSON-LD; 404 noindex; alias301; robots and ads.txt",
+    "390px mobile converter: menu, file selection, JPG background choice, result and real .jpg download",
+    "Mobile exact 400×400 Fit resize and result",
+    "Mobile 100,000-byte compression and output summary",
+    "UI rejects renamed text and 21 MiB input",
+    "No horizontal page overflow at 320/390/768/1440px on home, resizer and measured guide",
+    "Guide steps and measured results readable without JavaScript",
+    "No browser JS errors and no third-party requests during tested flows with current disabled consent configuration"
+  ],
+  "browser": "154.0.8037.98",
+  "date": "2026-10-06"
+}

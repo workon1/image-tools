@@ -3,13 +3,13 @@ import { env } from "@/config/env";
 export const siteConfig = {
   name: "Image Reshaper",
   shortName: "Reshaper",
-  tagline: "Convert Images Online",
+  tagline: "Resize, compress and convert images",
   description:
-    "Convert JPG, PNG and WebP images online for free. Fast browser-side conversion—image files stay on your device.",
+    "Resize images to exact pixels, compress to a file-size limit, and convert JPG, PNG and WebP for free. Image processing stays in your browser.",
   url: env.siteUrl,
   contactEmail: env.contactEmail,
   locale: "en",
-  defaultTitle: "Free Online Image Converter – JPG, PNG & WebP",
+  defaultTitle: "Resize, Compress & Convert Images Online – Image Reshaper",
   keywords: [
     "image converter",
     "JPG to PNG",

@@ -56,7 +56,7 @@ export function ImageUploader({ onFiles, disabled = false, compact = false }: Im
         onDragEnter={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`block cursor-pointer rounded-3xl border-2 border-dashed text-center transition-[border-color,background-color,box-shadow] duration-150 ${
+        className={`block cursor-pointer focus-within:ring-2 focus-within:ring-accent rounded-3xl border-2 border-dashed text-center transition-[border-color,background-color,box-shadow] duration-150 ${
           dragging
             ? "border-accent bg-accent/5 shadow-[var(--shadow-lift)]"
             : "border-line bg-paper/60 hover:border-accent/50 hover:bg-accent/[0.03]"
@@ -107,7 +107,7 @@ export function ImageUploader({ onFiles, disabled = false, compact = false }: Im
       </label>
       {!compact ? (
         <div className="mt-3 text-center">
-          <label className="inline-flex cursor-pointer text-sm font-medium text-accent hover:underline">
+          <label className="inline-flex min-h-11 items-center cursor-pointer focus-within:ring-2 focus-within:ring-accent text-sm font-medium text-accent hover:underline">
             <input
               type="file"
               accept={acceptAttribute(ACCEPTED_EXTENSIONS, ACCEPTED_MIME_TYPES)}

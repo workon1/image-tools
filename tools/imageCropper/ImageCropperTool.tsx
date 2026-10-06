@@ -40,9 +40,7 @@ export function ImageCropperTool() {
   const selection = useImageSelection({ toolId: "image-cropper" });
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
-  const imageKey = activeImage
-    ? `${activeImage.file.name}-${activeImage.file.size}-${activeImage.width}x${activeImage.height}`
-    : "none";
+  const imageKey = activeImage?.id ?? "none";
   const defaultCrop = activeImage
     ? { x: 0, y: 0, width: activeImage.width, height: activeImage.height }
     : { x: 0, y: 0, width: 1, height: 1 };

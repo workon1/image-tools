@@ -22,7 +22,7 @@ export const converterFaq = [
   {
     question: "Does image conversion reduce quality?",
     answer:
-      "PNG is lossless. JPG and WebP are lossy, so you can set a quality value from 10% to 100% (default 80%). Converting a transparent PNG to JPG fills the background with white because JPG does not support transparency.",
+      "PNG is lossless. JPG and WebP are lossy, so you can set a quality value from 10% to 100% (default 80%). Converting a transparent PNG to JPG uses the selected background color (white by default), because JPG does not support transparency.",
   },
   {
     question: "Can I convert WebP to JPG?",

@@ -105,7 +105,7 @@ export function SiteNav() {
       </ul>
       <Link
         href="/tools"
-        className="btn-primary hidden !min-h-9 !w-auto !px-4 text-sm lg:inline-flex"
+        className="btn-primary !hidden !min-h-9 !w-auto !px-4 text-sm lg:!inline-flex"
       >
         Available tools
       </Link>

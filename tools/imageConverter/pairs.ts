@@ -51,7 +51,7 @@ export const conversionPairs: ConversionPair[] = [
     output: "jpeg",
     actionLabel: "Convert to JPG",
     description:
-      "Convert PNG images to JPG in your browser. Transparent pixels become white because JPG has no alpha channel. Quality is adjustable; 80% is a solid default.",
+      "Convert PNG images to JPG in your browser. Choose a background color for transparent pixels because JPG has no alpha channel. Quality is adjustable; 80% is a solid default.",
     faq: [
       {
         question: "What happens to transparency?",
