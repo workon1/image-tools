@@ -24,8 +24,9 @@ FAST changes use narrow checks; STANDARD changes use affected regression and dif
 
 ## Current handoff — 16 December 2026
 
-- AdSense recovery, SEO, verification separation, and security patch pass completed locally (not deployed).
-- Updated Next.js and `eslint-config-next` to `16.5.2` and ran non-breaking `npm audit fix`: production dependency audit (`npm run security`) now reports 0 vulnerabilities. Full `npm audit` retains 3 dev-only test-runner advisories (`vitest`/`@vitest/mocker`/`tinypool`) requiring a breaking `vitest@5` major upgrade.
+- AdSense recovery, SEO, verification separation, and security patch pass deployed to `https://imagereshaper.com` (`1fae61445ab14091c3f29b135613b650d3c787ea`, Vercel deployment `dpl_FYXEAJVMwmGicykmE2NguTN8ADiH`; rollback target `dpl_4oQBrmP7DDvRjYAPe7GMqLbQxzMk`).
+- Updated Next.js and `eslint-config-next` to `16.5.2` and ran non-breaking `npm audit fix`: production dependency audit (`npm run security`) reports 0 vulnerabilities. Full `npm audit` retains 3 dev-only test-runner advisories (`vitest`/`@vitest/mocker`/`tinypool`) requiring a breaking `vitest@5` major upgrade (accepted residual dev/CI risk).
+- Vercel production build succeeded cleanly with Next.js `16.5.2` (Turbopack), confirming the local Turbopack failure (`connect EPERM`) was local-sandbox-specific.
 - Separated `NEXT_PUBLIC_ADSENSE_VERIFICATION_ENABLED` from `NEXT_PUBLIC_ADS_APPROVED`, `NEXT_PUBLIC_ADS_ENABLED`, and consent readiness; removed redundant empty `app/ads.txt` directory and prevented `404` from inheriting homepage canonical metadata.
 - Expanded reproducible Chrome fixtures (`content/exampleResults.json`), enriched tool pages, organized guides into 5 categories with 3 new measured guides, and strengthened About/Contact trust pages.
-- Ads and analytics remain disabled pending owner account confirmation, Search Console review, and verified CMP setup.
+- Live smoke tests passed across all 45 sitemap routes and real browser image workflows; ads and analytics remain disabled pending owner account confirmation, Search Console review, and verified CMP setup.

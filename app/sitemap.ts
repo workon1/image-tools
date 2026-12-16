@@ -3,6 +3,8 @@ import { guides } from "@/content/guides";
 import { routes, siteConfig } from "@/config/site";
 import { tools } from "@/tools/registry";
 
+export const dynamic = "force-static";
+
 const pages = [
   routes.home,
   routes.converter,

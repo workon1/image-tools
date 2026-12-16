@@ -33,7 +33,7 @@ export function ImageToBase64Tool() {
 
   useEffect(() => {
     if (!activeImage) return;
-    const key = `${activeImage.file.name}-${activeImage.file.size}`;
+    const key = activeImage.id;
     let cancelled = false;
     blobToDataUrl(activeImage.file)
       .then((value) => {
