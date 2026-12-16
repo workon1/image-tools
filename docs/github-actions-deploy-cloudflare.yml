@@ -1,0 +1,82 @@
+name: Deploy ImageReshaper to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  verify-and-build:
+    name: Verify and build static export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint, typecheck, and tests
+        run: npm run verify
+
+      - name: Run production dependency security audit
+        run: npm run security
+
+      - name: Build production static export
+        run: npm run build -- --webpack
+
+      - name: Validate static export output
+        run: |
+          test -f out/index.html
+          test -f out/404.html
+          test -f out/ads.txt
+          test -f out/robots.txt
+          test -f out/sitemap.xml
+          test -f out/_headers
+          test -f out/_redirects
+          if grep -qi 'noindex' out/_headers; then
+            echo "Production _headers must not include noindex"
+            exit 1
+          fi
+          grep -q 'ca-pub-1666138461833732' out/index.html
+          grep -q 'pub-1666138461833732' out/ads.txt
+          grep -q 'noindex' out/404.html
+
+      - name: Deploy production static assets to Cloudflare
+        if: |
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          github.ref == 'refs/heads/main' &&
+          secrets.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 4e06dc35eff84e26079fd5430563fa41
+        run: npx wrangler deploy --env=""
+
+      - name: Report missing deploy token
+        if: |
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          github.ref == 'refs/heads/main' &&
+          secrets.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::warning::CLOUDFLARE_API_TOKEN repository secret is not configured; skipped automatic Wrangler deployment."
+          {
+            echo "### Cloudflare Automated Deployment Pending"
+            echo "Add \`CLOUDFLARE_API_TOKEN\` (Cloudflare Workers Scripts:Edit permission) in **GitHub Settings -> Secrets and variables -> Actions**, or connect \`workon1/image-tools\` (\`main\`) in **Cloudflare Dashboard -> Workers & Pages -> imagereshaper -> Settings -> Build**."
+          } >> "$GITHUB_STEP_SUMMARY"

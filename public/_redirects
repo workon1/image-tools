@@ -1,0 +1,9 @@
+/compress-image /image-compressor 301
+/convert-image /image-converter 301
+/resize-image /image-resizer 301
+/crop-image /image-cropper 301
+/rotate-image /image-rotate 301
+/flip-image /image-rotate 301
+/optimize-image /image-compressor 301
+/compress-image-to-100kb /compress-to-100kb 301
+/compress-image-to-200kb /compress-to-200kb 301

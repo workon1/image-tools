@@ -1,6 +1,6 @@
 # AdSense Reapplication & Deployment Checklist
 
-**Current Classification:** `READY FOR DEPLOYMENT` / `BLOCKED — MANUAL ACTION REQUIRED` (for AdSense review & ad activation)
+**Current Classification:** `DEPLOYED & VERIFIED (1fae614)` / `ADSENSE: BLOCKED — MANUAL ACTION REQUIRED` (for AdSense review & ad activation)
 
 ## 1. Before Deploying Updated Revision
 - [x] `npm run verify` passed (lint, typecheck, 14 test files / 69 tests)
@@ -12,8 +12,8 @@
 - [ ] **Owner review:** Confirm `app/about/page.tsx` and `app/contact/page.tsx` match your authorized public disclosure preferences (add real operator/entity details only if you wish to publish them)
 
 ## 2. Deployment & External Verification (Owner Action)
-1. Commit and push the verified changes to `origin/main` and deploy Production on Vercel (`NEXT_PUBLIC_SITE_URL=https://imagereshaper.com`).
-2. Verify live `https://imagereshaper.com/sitemap.xml` lists all 45 URLs and `/nonexistent-test` returns `404` with `noindex` and no homepage canonical tag.
+1. [x] Pushed `1fae61445ab14091c3f29b135613b650d3c787ea` to `origin/main`; deployed via Vercel Git Integration (`dpl_FYXEAJVMwmGicykmE2NguTN8ADiH`, `2026-12-16`).
+2. [x] Verified live `https://imagereshaper.com/sitemap.xml` lists all 45 URLs and `/nonexistent-audit-404` returns `404` with `noindex` and no homepage canonical tag.
 3. **Verify `hello@imagereshaper.com` inbox delivery:** Cloudflare Email Routing MX records are present (`route1–3.mx.cloudflare.net`), but actual end-to-end delivery to your inbox requires sending a test email from an external address and confirming receipt.
 4. Submit/refresh `https://imagereshaper.com/sitemap.xml` in Google Search Console and let Google recrawl the updated tool, guide, About, and Contact pages.
 

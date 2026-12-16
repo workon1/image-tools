@@ -15,6 +15,9 @@
     "security": "npm audit --omit=dev",
     "verify": "npm run lint && npm run typecheck && npm test",
     "release-check": "npm run verify && npm run security && npm run build",
+    "cf:preview:prepare": "node scripts/prepare-cf-preview.mjs",
+    "cf:dev": "wrangler dev",
+    "cf:deploy:preview": "node scripts/prepare-cf-preview.mjs && wrangler deploy --env preview",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
@@ -42,6 +45,7 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "^4.173.1"
   }
 }
