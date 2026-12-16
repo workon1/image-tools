@@ -60,9 +60,17 @@ const toolLinksBySlug: Record<string, { href: string; label: string }[]> = {
     { href: "/image-compressor", label: "Image Compressor" },
   ],
   "passport-photo-size-requirements": [
+    { href: "/application-photo-studio", label: "Application Photo & Signature Studio" },
     { href: "/image-cropper", label: "Image Cropper" },
     { href: "/image-resizer", label: "Image Resizer" },
     { href: "/compress-to-100kb", label: "Compress to 100 KB" },
+    { href: "/remove-image-metadata", label: "Remove Image Metadata" },
+  ],
+  "browser-image-compression-benchmark": [
+    { href: "/compress-to-100kb", label: "Compress to 100 KB" },
+    { href: "/application-photo-studio", label: "Application Photo & Signature Studio" },
+    { href: "/image-resizer", label: "Image Resizer" },
+    { href: "/image-converter", label: "Image Converter" },
   ],
   "how-to-make-a-favicon": [
     { href: "/favicon-generator", label: "Favicon Generator" },

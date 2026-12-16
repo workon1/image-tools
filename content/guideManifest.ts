@@ -125,8 +125,8 @@ export const guides: GuideMeta[] = [
     slug: "passport-photo-size-requirements",
     title: "Preparing Passport and ID Photos for Online Forms",
     description:
-      "Common dimension and file-size rules for identity documents, and how to crop and compress a photo so a portal accepts it on the first try.",
-    updated: "2026-09-15",
+      "Official country rules, physical vs 300 DPI pixel sizes, no-alteration limits, and how to crop, resize, or compress without violating portal specs.",
+    updated: "2026-12-16",
     category: "resizing",
   },
   {
@@ -160,5 +160,13 @@ export const guides: GuideMeta[] = [
       "Check byte limits, pixel dimensions and actual image format before retrying an upload. Includes invalid-file examples.",
     updated: "2026-10-06",
     category: "troubleshooting",
+  },
+  {
+    slug: "browser-image-compression-benchmark",
+    title: "Browser Image Compression Benchmark: Chrome vs WebKit at Exact KB Limits",
+    description:
+      "Measured Chrome 159 and WebKit 27.2 experiments across 20–200 KB caps, fixed dimensions, transparency, WebP support, and impossible targets.",
+    updated: "2026-12-16",
+    category: "compression",
   },
 ];

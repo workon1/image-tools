@@ -32,6 +32,7 @@ export type RenderOptions = {
   flipHorizontal?: boolean;
   flipVertical?: boolean;
   signal?: AbortSignal;
+  afterDraw?: (context: CanvasRenderingContext2D, width: number, height: number) => void;
 };
 
 export function orientedSize(
@@ -219,6 +220,8 @@ export async function renderDecodedImage(
     if (signal?.aborted) {
       throw new AppError("cancelled");
     }
+
+    options.afterDraw?.(context, targetWidth, targetHeight);
 
     const quality = qualityAppliesTo(outputFormat)
       ? sliderToCanvasQuality(options.quality ?? DEFAULT_QUALITY)

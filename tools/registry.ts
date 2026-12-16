@@ -151,6 +151,15 @@ export const tools: ToolDefinition[] = [
     status: "available",
     group: "export",
   },
+  {
+    id: "application-photo-studio",
+    href: "/application-photo-studio",
+    name: "Application Photo & Signature Studio",
+    description:
+      "Prepare form photographs and signatures to custom pixel dimensions and min/max KB caps locally.",
+    status: "available",
+    group: "edit",
+  },
 ];
 
 export const toolGroups: { id: ToolDefinition["group"]; label: string }[] = [

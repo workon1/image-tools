@@ -21,6 +21,12 @@ const RELATED: Record<string, string[]> = {
   "remove-image-metadata": ["image-compressor", "image-converter", "png-to-jpg", "image-rotate"],
   "image-to-base64": ["favicon-generator", "image-converter", "remove-image-metadata"],
   "favicon-generator": ["image-cropper", "image-resizer", "image-to-base64"],
+  "application-photo-studio": [
+    "image-cropper",
+    "image-resizer",
+    "compress-to-100kb",
+    "remove-image-metadata",
+  ],
 };
 
 export function getRelatedTools(toolId: string): ToolDefinition[] {

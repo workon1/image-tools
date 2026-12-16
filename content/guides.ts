@@ -287,63 +287,79 @@ export const guideContent: Record<string, ContentSection[]> = {
 
   "passport-photo-size-requirements": [
     {
-      heading: "Why identity photos get rejected",
+      heading: "Why identity photos get rejected — and when not to crop",
       paragraphs: [
-        "Identity photo rejections are rarely about file size alone. Portals check several properties at once, and they typically report only the first failure, which leads to a frustrating cycle of fixing one thing and immediately failing on another. Knowing the full set of rules before you start saves several rounds.",
-        "The checks usually cover pixel dimensions, file size in kilobytes, file format, the ratio of head height to total image height, background uniformity, and sometimes whether the face is centred and looking straight at the camera. Automated systems handle the measurable properties and reject anything outside tolerance without explanation.",
+        "Identity and visa photo rejections rarely come down to file size alone. Official portals validate multiple properties at once—pixel dimensions, aspect ratio, KB bounds, JPEG color space, head proportion, background lighting, and signs of software editing—and often stop on the first mismatch.",
+        "Before cropping or resizing anything, confirm whether your portal wants you to submit a pre-cropped file or let the portal crop it automatically. For example, UK HM Passport Office online guidance explicitly tells phone applicants to include head, shoulders, and upper body and NOT crop the photo themselves (minimum 600 × 750 px, 50 KB to 10 MB), whereas US DS-160 visa digital uploads require an exact 1:1 square between 600 × 600 and 1200 × 1200 px at 240 KB or less.",
       ],
     },
     {
-      heading: "Typical requirements",
+      heading: "Physical print sizes vs. digital pixel dimensions",
       paragraphs: [
-        "Specifications vary by country and by the individual authority, so always read the page for your specific application. That said, the values below cover the patterns you will encounter most often and are a reasonable starting point while you locate the official spec.",
+        "Digital cameras and browsers measure width and height in pixels, not millimeters or inches. Converting a physical passport rule to pixels requires a target print density, conventionally 300 pixels per inch (DPI/PPI): pixels = inches × 300, or (millimeters ÷ 25.4) × 300.",
+        "A 2 × 2 inch US print photo equals 600 × 600 px at 300 DPI. A 35 × 45 mm ICAO print size converts mathematically to 413 × 531 px at 300 DPI, yet digital portals frequently set higher pixel minimums—for example 600 × 750 px in the UK, 630 × 810 px for India ICAO digital uploads, or 1200 × 1800 px minimum for Canadian online passport renewals. Always follow the authority's published pixel floor when submitting online instead of computing pixels strictly from print millimeters.",
+      ],
+    },
+    {
+      heading: "Verified official requirements (checked 16 December 2026)",
+      paragraphs: [
+        "The summary below reflects official government source rules verified on 2026-12-16 (pending final owner review in preview prior to publication). Always verify your current form instructions directly with the issuing authority; Image Reshaper is unaffiliated with any government agency and cannot guarantee portal acceptance.",
       ],
       table: {
-        caption: "Commonly encountered identity photo specifications",
-        columns: ["Property", "Typical requirement"],
+        caption: "Official passport and visa photo specifications verified 2026-12-16",
+        columns: ["Authority / Document", "Physical / Pixel Spec", "File Size & Format", "Key Portal Rules & Limitations"],
         rows: [
-          ["Format", "JPG, occasionally JPEG or PNG"],
-          ["File size", "20 KB to 100 KB, sometimes up to 300 KB"],
-          ["Pixel dimensions", "Between 200 × 230 and 600 × 800"],
-          ["Aspect ratio", "Roughly 3:4 portrait, sometimes square"],
-          ["Head height", "Around 60 to 70 percent of image height"],
-          ["Background", "Plain white or light grey, evenly lit"],
-          ["Expression", "Neutral, mouth closed, eyes open and visible"],
-          ["Signature image", "Often separate, 10 to 20 KB, wider than tall"],
+          [
+            "US Dept. of State — Paper / Visa (DS-160)",
+            "2 × 2 in (51 × 51 mm); Digital 600 × 600 to 1200 × 1200 px (1:1)",
+            "JPEG (sRGB), <= 240 KB (Online Passport Renewal allows 54 KB–10 MB)",
+            "Head 50%–69% of height; plain white/off-white background; zero digital enhancements, filters, or retouching (travel.state.gov).",
+          ],
+          [
+            "UK HM Passport Office — Digital Apply",
+            "Printed equivalent 35 × 45 mm; Digital min 600 × 750 px",
+            "JPG / JPEG, 50 KB to 10 MB",
+            "Unaltered by computer software; plain light-grey or cream background; do NOT self-crop phone uploads (gov.uk/photos-for-passports).",
+          ],
+          [
+            "India / ICAO Digital Passport",
+            "Printed 35 × 45 mm; Digital ICAO 630 × 810 px",
+            "Colour JPEG (portal KB limits vary by notice)",
+            "Face covers 80%–85% (head and top of shoulders); white background; unaltered by software (cgiauckland.gov.in).",
+          ],
+          [
+            "Canada IRCC — Online Passport Renewal / PR",
+            "Online Renewal: 1200 × 1800 to 3000 × 4500 px (3:2); PR Portal: 715 × 1000 to 2000 × 2800 px",
+            "JPEG, 200 KB–5 MB (Renewal) / <= 4 MB (PR)",
+            "Chin-to-crown 45%–50% on online renewal; neutral expression; printed and digital Canadian specs differ (canada.ca).",
+          ],
+          [
+            "Schengen / VFS Standard Print",
+            "35 × 45 mm (~413 × 531 px at 300 DPI for digital scans)",
+            "Usually paper prints or consulate-specific JPEG",
+            "Head height 32–36 mm (70%–80% of frame); plain light-grey or off-white background without shadows.",
+          ],
         ],
       },
     },
     {
-      heading: "Taking a usable photo at home",
+      heading: "Prohibited alterations and real-world limitations",
       paragraphs: [
-        "Most rejections trace back to the photo itself rather than the file handling. Getting the capture right makes the rest straightforward, and it takes a few minutes.",
+        "Most official passport rules explicitly prohibit altering appearance, smoothing skin, replacing backgrounds with AI, brightening eye whites, or editing out eyeglasses. Changing pixel values can trigger automated tamper detection even when a face looks cleaner to the naked eye.",
+        "Limit browser edits strictly to lossless cropping (only where the portal expects pre-cropped input), exact dimension resizing, cautious JPEG compression inside the stated KB bracket, and EXIF metadata stripping. If a photo has uneven facial shadows, harsh glare, tilted shoulders, or busy background clutter, retake the original photograph in soft daylight instead of trying to repair it digitally.",
       ],
-      steps: [
-        "Stand about half a metre in front of a plain, light-coloured wall with nothing on it.",
-        "Face a window during the day so light falls evenly on your face, avoiding harsh shadows under the eyes and nose.",
-        "Have someone else take the photo from roughly two metres away at your eye level, rather than using a selfie at arm's length, which distorts facial proportions.",
-        "Look directly at the lens with a neutral expression, mouth closed, hair clear of your eyes, and no hat or tinted glasses.",
-        "Take several frames so you have options, then pick the sharpest one.",
+      bullets: [
+        "US Dept. of State Passport & Digital Image Rules: https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/digital-image-requirements.html",
+        "UK HM Passport Office Digital Photo Rules: https://www.gov.uk/photos-for-passports",
+        "Consulate General of India ICAO Photo Spec: https://www.cgiauckland.gov.in/page/specifications-for-the-passport-photos/",
+        "Government of Canada Passport Photos: https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/photos.html",
       ],
     },
     {
-      heading: "Preparing the file",
+      heading: "Taking a clean home capture & preparing exact dimensions",
       paragraphs: [
-        "Once you have a good capture, the processing sequence matters. Crop before you resize, and resize before you compress; doing it in any other order costs quality unnecessarily.",
-      ],
-      steps: [
-        "Crop to the required ratio with the Image Cropper, positioning the head so it occupies roughly two thirds of the frame height with a little space above.",
-        "Resize to the specified pixel dimensions using the Image Resizer with aspect ratio locked.",
-        "Compress to the stated cap using the Compress to 100 KB tool, or the general compressor for a different ceiling.",
-        "Confirm the saved file size in your file manager, since some portals enforce the limit strictly.",
-        "Open the file at full size and check that the face is sharp and the background looks clean before uploading.",
-      ],
-    },
-    {
-      heading: "A word on privacy",
-      paragraphs: [
-        "A passport photograph plus a signature scan is an unusually sensitive combination, and these are precisely the files people tend to run through the first free converter a search returns. Processing them in your browser means the image is not uploaded to an intermediary in order to be cropped or compressed.",
-        "It is also worth stripping metadata before submission. A camera original embeds a timestamp and often GPS coordinates, neither of which the authority needs and both of which you may prefer not to attach to an identity document.",
+        "Stand about half a metre in front of a matte white, light-grey, or cream wall (matching your destination authority) facing a bright window for even daylight. Have someone else hold the camera at eye level roughly 1.5–2 metres away—wide-angle arm's-length selfies distort facial proportions.",
+        "If the official instructions require specific pixels and a byte range, crop gently if allowed (using Image Cropper), set exact target dimensions in Image Resizer or Application Photo Studio, verify the size in Compress to 100 KB or 200 KB, and use Remove Image Metadata so GPS coordinates and camera timestamps are not attached to your document.",
       ],
     },
   ],

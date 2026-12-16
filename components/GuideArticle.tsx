@@ -44,6 +44,35 @@ export function GuideArticle({ guide, sections, toolLinks, moreGuides }: GuideAr
       <p className="mt-4 text-base leading-7 text-muted">{guide.description}</p>
       <RichContent sections={sections} className="!mt-10" />
       <MeasuredExamples slug={guide.slug} />
+      {guide.slug === "browser-image-compression-benchmark" ? (
+        <section className="mt-10 rounded-2xl border border-line bg-surface p-5">
+          <h2 className="!mt-0 text-lg font-semibold text-ink">Download raw benchmark data</h2>
+          <p className="mt-2 text-sm text-muted">
+            Reproducible Chrome 159.0.8154.107 and WebKit 27.2 measurements across 240 target-size
+            and quality sweep runs:
+          </p>
+          <ul className="mt-3 space-y-1 text-sm">
+            <li>
+              <a
+                href="/examples/cross-browser-benchmark-2026.csv"
+                download
+                className="text-accent underline"
+              >
+                Download CSV summary (cross-browser-benchmark-2026.csv)
+              </a>
+            </li>
+            <li>
+              <a
+                href="/examples/cross-browser-benchmark-2026.json"
+                download
+                className="text-accent underline"
+              >
+                Download full JSON dataset (cross-browser-benchmark-2026.json)
+              </a>
+            </li>
+          </ul>
+        </section>
+      ) : null}
       {toolLinks?.length ? (
         <section className="mt-12">
           <h2>Tools used in this guide</h2>
