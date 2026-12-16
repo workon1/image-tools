@@ -8,7 +8,7 @@
 
 ## Summary Classification
 
-- **PRODUCTION:** VERIFIED (pending final check of Git-triggered `main` build upon pushing this report; live HTTPS, HTTP→HTTPS redirects, WWW→apex redirects, zero console/CSP errors, and all browser image workflows are verified on `imagereshaper`).
+- **PRODUCTION:** VERIFIED FOR LIVE SERVING / BLOCKED ON GIT AUTO-DEPLOY — Live HTTPS apex, HTTP→HTTPS redirects, WWW→apex redirects, zero console/CSP errors, 45/45 indexable routes, and all browser image workflows are verified on the currently deployed `imagereshaper` static Worker (`fb325c8b-cd53-4f42-988e-cfe7004400e5`). However, the newly connected Cloudflare Git integration (`Workers Builds: imagereshaper`) triggered on `main` (`95bbe20`) and failed in 10s (`52ead1fa-e2e2-44a9-ab51-a074e6574649`).
 - **HOSTING:** FREE STATIC (`imagereshaper` Workers Static Assets, `has_assets: true`, `has_modules: false`, `subscriptions: []`, `$0.00/month`).
 - **SEO:** VERIFIED — All 45 sitemap URLs return `HTTP 200` with unique titles/descriptions, self-referencing HTTPS canonicals, single H1 headings, `index, follow` meta robots, valid JSON-LD, intact `robots.txt`, working 9/9 `_redirects` aliases, `HTTP 404` + `noindex` (no canonical) on unknown URLs, and `X-Robots-Tag: noindex, nofollow` isolated to the preview Worker.
 - **ADSENSE:** VERIFICATION READY — Ownership meta tag `ca-pub-1666138461833732` is present on all 45 sitemap routes, `/ads.txt` serves `google.com, pub-1666138461833732, DIRECT, f08c47fec0942fa0`, `0` ad scripts load (`NEXT_PUBLIC_ADS_ENABLED=false`, `NEXT_PUBLIC_ADS_APPROVED=false`), and review has not been requested. Unavailable Google CMP configuration is NOT a blocker to submitting an AdSense review (it gates GA4 activation and future EEA/UK/CH ad serving after approval).
@@ -24,9 +24,9 @@
 | **Production Worker** | `imagereshaper` — verified live Version ID `fb325c8b-cd53-4f42-988e-cfe7004400e5` (`has_assets: true`, `has_modules: false`) |
 | **Preview Worker** | `imagereshaper-preview` — Version ID `f65ccf5b-7719-404a-9a13-9d323ff75785` (`X-Robots-Tag: noindex, nofollow`) |
 | **Migration Branch Preserved** | `migrate-cloudflare-workers` (`4901e32`) |
-| **Production Branch (`main`)** | Merged at `f45cb5d` (`origin/main`), prior report at `8de9606` |
+| **Production Branch (`main`)** | Merged at `f45cb5d`; live Worker still serves verified CLI-uploaded build `fb325c8b-cd53-4f42-988e-cfe7004400e5` (`2026-12-16T07:46:46Z`) |
 | **Vercel Rollback Target** | Project `image-tools1`, deployment `dpl_FYXEAJVMwmGicykmE2NguTN8ADiH` (`https://image-tools1-5vlc6dz64-workon1s-projects.vercel.app`) |
-| **Automated Deployment Status** | Vercel Git auto-deploy disconnected (`vercel git disconnect --project image-tools1 --confirm-name image-tools1`). Cloudflare `imagereshaper` Worker connected by owner to GitHub repository on `main`; pushing this report commit verifies Git-triggered build and deployment. Ready-to-copy GitHub Actions template also retained at `docs/github-actions-deploy-cloudflare.yml`. |
+| **Automated Deployment Status** | Vercel Git auto-deploy disconnected (`vercel git disconnect --project image-tools1 --confirm-name image-tools1`). Push `95bbe20` to `main` triggered `Workers Builds: imagereshaper` (`52ead1fa-e2e2-44a9-ab51-a074e6574649`, `09:35:21Z`–`09:35:31Z`), which **failed** in 10s (`conclusion: "failure"`). Build logs return `HTTP 403 Forbidden` via the Wrangler OAuth token. Ready-to-copy GitHub Actions template also retained at `docs/github-actions-deploy-cloudflare.yml`. |
 
 ---
 
@@ -159,7 +159,8 @@ Vercel project `image-tools1` and verified rollback deployment `dpl_FYXEAJVMwmGi
 
 ---
 
-## 9. Non-Blocking Future Steps (Post-Verification / Later)
+## 9. Remaining Blocker & Non-Blocking Next Steps
 
+- **Blocker — Cloudflare Git Auto-Deploy Build Failure (`52ead1fa-e2e2-44a9-ab51-a074e6574649`):** Inspect the failed build log at `https://dash.cloudflare.com/4e06dc35eff84e26079fd5430563fa41/workers/services/view/imagereshaper/production/builds/52ead1fa-e2e2-44a9-ab51-a074e6574649` and confirm the Workers Builds settings use `npm ci && npm run build -- --webpack` (or `npm run build`) with deploy command `npx wrangler deploy` (or `npx wrangler deploy --env=""`). (The live production site remains unaffected on `fb325c8b-cd53-4f42-988e-cfe7004400e5`.)
 - **Consent & GA4 Activation (Not an AdSense review blocker):** When ready to measure GA4 traffic or serve ads in EEA/UK/CH after AdSense approval, publish a Google Funding Choices CMP script URL, configure `NEXT_PUBLIC_CONSENT_CONFIGURED=true` and `NEXT_PUBLIC_CMP_SCRIPT_URL`, and verify post-consent GA4 event dispatch.
-- **AdSense Review:** Account readiness is ready for manual review submission by the site owner (`ADS_ENABLED` and `ADS_APPROVED` remain `false`).
+- **AdSense Review:** Site verification (`ca-pub-1666138461833732` meta tag and `/ads.txt`) and disabled ads (`NEXT_PUBLIC_ADS_ENABLED=false`) are ready for manual review submission by the site owner.
