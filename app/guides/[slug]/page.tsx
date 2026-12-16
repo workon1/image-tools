@@ -69,6 +69,21 @@ const toolLinksBySlug: Record<string, { href: string; label: string }[]> = {
     { href: "/image-cropper", label: "Image Cropper" },
     { href: "/image-resizer", label: "Image Resizer" },
   ],
+  "when-resizing-beats-lowering-quality": [
+    { href: "/image-resizer", label: "Image Resizer" },
+    { href: "/compress-to-100kb", label: "Compress to 100 KB" },
+    { href: "/image-compressor", label: "Image Compressor" },
+  ],
+  "why-converting-png-to-jpg-changes-transparency": [
+    { href: "/png-to-jpg", label: "PNG to JPG converter" },
+    { href: "/png-to-webp", label: "PNG to WebP converter" },
+    { href: "/image-converter", label: "Image Converter" },
+  ],
+  "how-to-verify-image-metadata-is-removed": [
+    { href: "/remove-image-metadata", label: "Remove Image Metadata" },
+    { href: "/image-cropper", label: "Image Cropper" },
+    { href: "/privacy", label: "Privacy Policy" },
+  ],
 };
 
 export function generateStaticParams() {
@@ -92,7 +107,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const sections = guideContent[slug];
   if (!guide || !sections) notFound();
 
-  const moreGuides = guides.filter((item) => item.slug !== slug).slice(0, 4);
+  const sameCategory = guides.filter(
+    (item) => item.slug !== slug && item.category === guide.category,
+  );
+  const otherGuides = guides.filter(
+    (item) => item.slug !== slug && item.category !== guide.category,
+  );
+  const moreGuides = [...sameCategory, ...otherGuides].slice(0, 4);
 
   return (
     <GuideArticle

@@ -5,48 +5,75 @@ export const conversionPairContent: Record<string, ContentSection[]> = {
     {
       heading: "When JPG to PNG is the right move",
       paragraphs: [
-        "Convert JPG to PNG when you need a lossless working file, when you plan to edit the image further without stacking JPEG artifacts, or when a tool in your pipeline only exports cleanly from PNG. PNG will not restore detail that JPEG already discarded—once fine texture is gone, no container can invent it back. What you gain is a stable pixel grid that does not lose more quality on every save.",
-        "Designers sometimes convert a photo to PNG before cutting out a subject or adding a transparent background in another editor. The PNG itself does not create transparency from a JPG (the photo still has an opaque rectangle), but it is a better intermediate for editors that expect lossless input.",
+        "Convert JPG to PNG when you need a lossless working file, when you plan to edit the image further without stacking JPEG artifacts, or when a pipeline expects PNG input. PNG will not restore detail that JPEG already discarded—once fine texture is gone, no container can recreate it. What you gain is a stable pixel grid that does not degrade on repeated saves.",
+        "Designers often convert a photo to PNG before cutting out a subject or adding a transparent background in another editor. Converting a JPG to PNG does not automatically create transparency (the photo remains an opaque rectangle), but PNG provides the alpha channel your editor needs.",
       ],
     },
     {
       heading: "File size expectations",
       paragraphs: [
-        "A PNG made from a photograph is usually much larger than the original JPG. That is normal: lossless compression cannot match JPEG’s aggressive discard of detail. If your goal is a smaller upload, stay on JPG or switch to WebP instead. Use JPG→PNG when correctness and editability matter more than bytes.",
+        "A PNG exported from a photograph or noisy texture is usually several times larger than the original JPG. In our measured Chromium fixture test on a 1200 × 800 synthetic texture, the JPG at 80% quality was 463,140 bytes while the lossless PNG was 2,457,363 bytes. If your goal is a smaller upload, keep JPG or switch to WebP instead.",
       ],
       bullets: [
-        "Good for: editing pipelines, print prep, archiving a frame without further JPEG loss.",
-        "Poor for: email attachments and strict upload caps—compress or use WebP instead.",
+        "Good for: editing intermediates, print prep, archiving frames without further JPEG loss.",
+        "Poor for: email attachments and strict byte caps—compress or use WebP instead.",
       ],
+    },
+    {
+      heading: "Steps and limits",
+      steps: [
+        "Select up to 10 JPG files (each up to 20 MB, 8192 px per side, 25 megapixels).",
+        "Click Convert to PNG to decode and re-encode locally in your browser.",
+        "Download the PNG file. Note that EXIF metadata such as GPS tags is not copied across the canvas.",
+      ],
+      paragraphs: [],
     },
   ],
   "png-to-jpg": [
     {
       heading: "Why convert PNG to JPG",
       paragraphs: [
-        "PNG screenshots and exports are often huge because every pixel is preserved. JPG is almost always smaller for photos and soft gradients, which makes it the better choice for blogs, email, and forms that reject multi‑megabyte PNGs. The important trade-off: JPG has no alpha channel. Transparent areas use your selected background color (white by default).",
-        "If you need a small file and the image has transparency you must keep, convert PNG to WebP instead. If the destination only accepts JPG, flatten on a background color you can live with (white by default) before upload.",
+        "PNG screenshots and exports are often large because every pixel is preserved losslessly. JPG is usually much smaller for photographs and gradients, which helps with blogs, email attachments, and upload forms that reject multi-megabyte PNGs. In our Chromium fixture comparison on a 1200 × 800 textured graphic, converting from PNG (2,457,363 bytes) to JPG at 80% quality reduced the file to 463,140 bytes (81.2% smaller).",
+        "The key trade-off is transparency: JPG does not support an alpha channel. Transparent areas are filled with the background color you pick in the tool (white by default). If you need a small file that keeps transparency, use PNG to WebP instead.",
       ],
     },
     {
       heading: "Picking a quality setting",
       paragraphs: [
-        "Quality around 80% is a strong default for photographs: visible damage is rare while the file drops sharply versus PNG. Go lower for thumbnails and higher for hero images. Each re-encode can add artifacts, so avoid bouncing the same photo through JPG many times. Prefer editing on PNG or the original, then export JPG once.",
+        "Quality around 80% is a reliable default for photos: compression artifacts are rarely noticeable while file size drops sharply. Lower quality helps when meeting strict upload caps; higher quality preserves sharper text or UI details. Avoid repeatedly re-saving the same JPG—keep your PNG master and export JPG once.",
       ],
+      table: {
+        caption: "Choosing between JPG and WebP when shrinking a PNG",
+        columns: ["Requirement", "Recommended output", "Why"],
+        rows: [
+          [
+            "Universal form / print / email compatibility",
+            "JPG",
+            "Accepted by virtually every portal and legacy viewer",
+          ],
+          [
+            "Keep transparent background at smaller size",
+            "WebP",
+            "Supports alpha channel while compressing smaller than PNG",
+          ],
+          ["Lossless pixel archive", "Keep PNG", "Avoids any lossy compression artifacts"],
+        ],
+      },
     },
   ],
   "jpg-to-webp": [
     {
-      heading: "Why sites prefer WebP",
+      heading: "Why websites convert JPG to WebP",
       paragraphs: [
-        "WebP often delivers the same perceived quality as JPG at a smaller size, which helps pages load faster on mobile networks. Converting a library of JPGs to WebP is a common optimization before publishing. This page does that conversion locally so you can preview the result before replacing assets in your project.",
-        "Confirm that your CMS, CDN, or email template accepts WebP. If a stakeholder opens the file in older software and sees a broken icon, keep a JPG fallback or convert back with WebP to JPG.",
+        "WebP often delivers comparable perceived quality to JPG at smaller byte sizes, especially on clean graphics, UI blends, and web assets. Converting JPGs to WebP locally lets you inspect file size and visual sharpness before uploading assets to a CMS or static site.",
+        "In our measured browser test on a flat graphic, WebP at 80% quality dropped to 8,442 bytes versus 22,329 bytes for JPG, while on heavy synthetic noise JPG (463,140 bytes) and WebP (472,872 bytes) were close. Always compare both on your actual image.",
       ],
     },
     {
-      heading: "Quality and compatibility",
+      heading: "Compatibility and fallback",
       paragraphs: [
-        "Use the quality slider to balance size and detail. Modern browsers decode WebP fine; the friction is usually editorial tools, some print drivers, and legacy intranet apps. When in doubt, test one image in the destination before batch-converting a whole folder.",
+        "Modern Chrome, Edge, Firefox, and Safari decode WebP reliably. Friction mostly comes from older desktop editors, print drivers, or strict government upload portals. If a recipient cannot open WebP, keep a JPG copy or convert back with WebP to JPG.",
+        "If your browser cannot encode WebP natively, the tool displays a clear error instead of silently uploading your photo to a server.",
       ],
     },
   ],
@@ -54,8 +81,19 @@ export const conversionPairContent: Record<string, ContentSection[]> = {
     {
       heading: "Opening WebP where JPG is required",
       paragraphs: [
-        "You downloaded a WebP from the web, but the printer, LMS, or government form only lists JPG and PNG. This converter produces a JPG on your device so you can continue without installing desktop software. Transparency in the WebP, if any, is flattened because JPG cannot store alpha.",
-        "Expect a second lossy step if the WebP was already lossy. Start with quality 80 or higher unless you are chasing a tiny attachment size. For a lossless handoff into an editor, use WebP to PNG instead.",
+        "Many images saved from modern websites arrive as .webp, which older desktop viewers, printers, learning portals, and government forms may refuse. This tool decodes the WebP in your browser and writes a standard JPG on your device—no software install and no server upload.",
+        "If the source WebP contains transparent areas, remember that JPG has no alpha channel. Transparent pixels are filled with your chosen background color (white by default). If you need to keep transparency, convert WebP to PNG instead.",
+      ],
+    },
+    {
+      heading: "Quality and file-size expectations",
+      paragraphs: [
+        "Because WebP is frequently lossy already, saving to JPG introduces a second lossy encode. Start at 80–90% quality to avoid visible softness around edges and text, and expect the JPG to be somewhat larger than the source WebP. If you plan to edit the image further rather than upload it directly, export lossless PNG first.",
+      ],
+      bullets: [
+        "Input limit: WebP up to 20 MB, 8192 px per side, 25 megapixels.",
+        "Batch limit: up to 10 files selected at once, converted and downloaded one at a time.",
+        "Privacy: re-encoding drops embedded metadata and never leaves your browser tab.",
       ],
     },
   ],
@@ -63,23 +101,33 @@ export const conversionPairContent: Record<string, ContentSection[]> = {
     {
       heading: "Shrinking PNG graphics for the web",
       paragraphs: [
-        "UI screenshots, illustrations, and logos saved as PNG are crisp but heavy. WebP can keep sharp edges and transparency while cutting bytes for production sites. That makes PNG→WebP one of the highest-value conversions for front-end performance when your stack already serves WebP.",
-        "Keep the original PNG in source control if you need a lossless master. Publish WebP (with a PNG or JPG fallback if your audience still needs one). Animated WebP is outside the scope of this still-image tool.",
+        "UI screenshots, illustrations, and transparent graphics saved as PNG are crisp but heavy. WebP preserves sharp edges and transparency while reducing transfer bytes. In our measured Chromium test on a 1200 × 800 transparent graphic (38,158 bytes as PNG), WebP at 80% quality produced an 8,554-byte file—a 77.6% reduction while keeping the alpha channel.",
+        "Keep the original PNG in source control if you need a lossless master, and publish WebP on your website when your audience uses modern browsers.",
       ],
     },
     {
-      heading: "Transparency",
+      heading: "Transparency and scope",
       paragraphs: [
-        "Unlike JPG, WebP can retain an alpha channel. Soft shadows and cut-out subjects should remain usable on modern browsers. Always spot-check the download over both light and dark backgrounds.",
+        "Unlike JPG, WebP supports per-pixel alpha transparency. Spot-check the converted image against both light and dark page backgrounds to verify anti-aliased edges. Animated WebP is outside the scope of this still-image tool.",
       ],
     },
   ],
   "webp-to-png": [
     {
-      heading: "WebP to PNG for editing and compatibility",
+      heading: "WebP to PNG for editing and transparency",
       paragraphs: [
-        "Some design tools, printers, and enterprise apps still refuse WebP. PNG is the widely supported lossless option when you need every pixel preserved after decode. The PNG will often be larger than the WebP; that is the cost of a compatible lossless file.",
-        "If you only need compatibility and not lossless fidelity, WebP to JPG may yield a smaller result. Choose PNG when you will edit further, need transparency, or must avoid another lossy encode.",
+        "When an editor, print workflow, or enterprise app rejects WebP, PNG is the standard lossless fallback. Because both WebP and PNG support transparency, converting WebP to PNG preserves transparent backgrounds cleanly without flattening them onto white.",
+        "In our measured 1200 × 800 transparent graphic fixture, the 80% WebP was 8,554 bytes while the lossless PNG was 38,158 bytes. Expect the output PNG to be noticeably larger than the source WebP—that is the normal cost of lossless storage.",
+      ],
+    },
+    {
+      heading: "When to choose JPG instead",
+      paragraphs: [
+        "If the image is an opaque photograph and you need a smaller file rather than a lossless copy, convert WebP to JPG instead. Choose PNG when you need transparency preserved, sharp text edges without new JPEG artifacts, or a lossless file for further editing.",
+      ],
+      bullets: [
+        "Still images only: animated WebP files export as a single frame.",
+        "EXIF and metadata from the WebP are not carried across the canvas.",
       ],
     },
   ],
@@ -88,52 +136,90 @@ export const conversionPairContent: Record<string, ContentSection[]> = {
 export const compressPageContent: Record<string, ContentSection[]> = {
   "compress-to-100kb": [
     {
-      heading: "Why 100 KB is a common limit",
+      heading: "Why 100 KB is a strict portal limit",
       paragraphs: [
-        "Government portals, school admissions, visa uploads, and older HR systems often cap images at 100 KB. Hitting that number with a phone photo is hard without help: a single HEIC or JPG from a modern camera can be several megabytes. This tool repeatedly adjusts encoding quality and, if needed, scales the image down until the file is at or under 100 KB—or tells you it cannot get there.",
-        "For best results, crop or resize to the dimensions the form actually displays before you chase 100 KB. A 4000-pixel image crushed to 100 KB looks worse than a 1200-pixel image compressed gently to the same cap.",
+        "Passport portals, university admissions, visa forms, and HR systems frequently cap photo uploads at 100 KB (either 100,000 bytes or 102,400 bytes). A typical smartphone camera photo is several megabytes, so lowering quality alone often is not enough.",
+        "This tool targets 100,000 bytes (which also passes 102,400-byte checks) using a bounded binary search across quality levels, then gradually steps down pixel dimensions only if quality reduction cannot reach 100 KB. If the image still cannot fit, it reports a clear failure rather than giving you an oversized file.",
       ],
     },
     {
-      heading: "What “under 100 KB” costs visually",
+      heading: "Measured trade-off: quality vs. resizing first",
       paragraphs: [
-        "Expect softer detail and possible banding in skies or gradients on difficult photos. That is usually acceptable for identity thumbnails and document selfies where the reviewer only needs recognition, not print quality. If the result is unreadable, increase dimensions slightly in a retake or use a simpler background with more even lighting.",
+        "In our Chromium benchmark on a 733,759-byte 1200 × 800 synthetic texture JPG, hitting 100 KB at full dimensions required dropping quality to 15% (99,526 bytes, 86.4% smaller), which softened fine detail. By contrast, resizing the same image to 600 × 400 first at 80% quality yielded 85,761 bytes with much cleaner edges.",
+        "Before compressing, check whether your form also enforces minimum pixel dimensions (for example 400 × 400). If the output dimensions drop below that minimum, use the Image Resizer or Image Cropper first so you control the exact pixel size.",
+      ],
+    },
+    {
+      heading: "Supported inputs and transparency",
+      paragraphs: [
+        "You can select JPG, PNG, or WebP files (up to 20 MB, 8192 px per side, 25 MP). Because lossless PNG cannot reliably shrink to 100 KB on photographs, PNG inputs are converted to JPG or WebP. Choose WebP if you need to retain transparency and the portal accepts WebP; JPG fills transparent pixels with white.",
       ],
     },
   ],
   "compress-to-200kb": [
     {
-      heading: "When 200 KB is enough",
+      heading: "When a 200 KB limit is the right target",
       paragraphs: [
-        "A 200 KB cap is common for email attachments, ticketing systems, and profile photos that need a bit more detail than a 100 KB ID shot. It is also a practical target for blog images after you have resized the long edge. This page aims for 200 KB or less using the same local search as the 100 KB tool, just with a higher ceiling.",
-        "If your form allows 500 KB or 1 MB, do not crush to 200 KB by default—higher limits usually look better. Use this page when the written limit is 200 KB or when a mail server rejects larger attachments.",
+        "A 200 KB cap is common for email attachments, ticketing portals, job application avatars, and blog or marketplace uploads that need clearer detail than a 100 KB thumbnail allows. This page sets the target selector to 200,000 bytes (which also clears 204,800-byte binary KB limits) while keeping 100 KB and 500 KB options available in the dropdown.",
+        "In our measured Chromium test on a 733,759-byte 1200 × 800 synthetic texture JPG, the bounded search reached 193,521 bytes (73.6% reduction) at quality 28 while preserving the original 1200 × 800 dimensions. Real-world photographs with smooth backgrounds often reach 200 KB at much higher quality settings (60–80%).",
+      ],
+    },
+    {
+      heading: "How the search works and what to check",
+      paragraphs: [
+        "The compressor decodes your image once in browser memory, searches JPG or WebP encoder quality between 10% and 100%, and only scales dimensions down in steps if even quality 10% exceeds 200 KB. If the file is already under 200 KB in the matching format, it is returned unchanged.",
+        "Note on PNG inputs: because PNG is lossless, this tool writes JPG or WebP so the file can actually drop under 200 KB. Always open the downloaded file at 100% zoom to confirm text, signatures, or faces remain sharp before submitting.",
+      ],
+      bullets: [
+        "Keep transparency: choose WebP output for PNG graphics with alpha.",
+        "Need even smaller? Switch the dropdown to 100 KB or resize the long edge first.",
+        "Privacy: no image bytes leave your browser tab.",
       ],
     },
   ],
   "compress-jpg": [
     {
-      heading: "Compressing JPEG without a quality myth",
+      heading: "Compressing JPG by target size, not a blind slider",
       paragraphs: [
-        "Many tools expose a “quality 60” slider and leave you guessing how large the file will be. Here the control is the output size as a percent of the original bytes. That matches how upload errors are written (“max 500 KB”) more closely than abstract quality scores.",
-        "Start with 50–70% of the original size for web photos. If you still miss a hard kilobyte limit, switch to the 100 KB or 200 KB tools, or resize the long edge first. Re-compressing the same JPG repeatedly stacks artifacts; prefer one careful export from a larger master.",
+        "Most compressors give you an abstract quality number (like “quality 60”) and make you guess how many kilobytes will come out. Here the slider sets your target as a percentage of the original JPG size—50% aims for half the original bytes or less, 70% aims for 30% savings.",
+        "The compressor searches JPEG (or optional WebP) encoding quality automatically and only reduces dimensions if quality alone cannot reach your percentage target.",
+      ],
+    },
+    {
+      heading: "Recommended starting percentages",
+      paragraphs: [
+        "For photos headed to websites or email, 50–70% usually cuts significant weight without obvious blocking. In our Chromium test on a 733,759-byte synthetic texture JPG, quality 75 reduced size by 42.4% (422,693 bytes) and quality 50 reduced size by 59.1% (300,430 bytes). If you need a hard cap like 100 KB or 200 KB, use the fixed-size tools instead.",
+        "Because JPEG is lossy, avoid re-compressing the same downloaded JPG multiple times. Keep your original file and run one compression pass from that master.",
       ],
     },
   ],
   "compress-png": [
     {
-      heading: "PNG input, smaller output",
+      heading: "Why PNG files stay large—and how this tool shrinks them",
       paragraphs: [
-        "Re-saving a PNG as PNG rarely helps much because the format is lossless. This page accepts PNG and writes a smaller JPG or WebP so screenshots and exports can clear upload caps. Transparency is not preserved in JPG; choose WebP output when you must keep alpha and the destination supports WebP.",
-        "For icons that must stay PNG, simplify the image (fewer colors, smaller dimensions) in an editor, or accept that a lossless format has a floor on size. For photographs mistakenly saved as PNG, conversion plus compression is the right path.",
+        "PNG uses lossless compression: every exact pixel value is stored. Re-saving a photographic PNG as PNG rarely reduces size meaningfully. On our 1200 × 800 synthetic texture, lossless PNG stayed 2,457,363 bytes, whereas converting to JPG at 80% quality dropped it to 463,140 bytes (81.2% smaller).",
+        "This tool accepts your PNG and writes a smaller JPG or WebP aiming for your chosen percentage of the original bytes. Choose WebP if you need to keep transparent backgrounds (our transparent 38,158-byte PNG shrank to 8,554 bytes as 80% WebP—77.6% smaller). Choose JPG when the destination does not accept WebP and transparency can be filled with white.",
+      ],
+    },
+    {
+      heading: "When you must keep a file as PNG",
+      paragraphs: [
+        "If an upload form strictly requires a .png extension and rejects JPG or WebP, reduce pixel dimensions in the Image Resizer first (fewer pixels means fewer bytes even in lossless PNG) rather than converting formats here.",
       ],
     },
   ],
   "compress-webp": [
     {
-      heading: "Tightening WebP files",
+      heading: "Tightening WebP files without guesswork",
       paragraphs: [
-        "WebP is already efficient, but exports from design tools can still overshoot a CMS limit. This page starts from WebP and searches for a smaller WebP (or lets you compare with JPG if you switch output in the general compressor). Because WebP can be lossy, another pass can soften detail—preview before you replace production assets.",
-        "If a partner cannot open WebP, compress and then convert to JPG with the converter tools rather than emailing a format they cannot preview.",
+        "WebP is already an efficient format, but exports from cameras or design apps at high quality can still exceed a CMS or portal byte cap. This page starts from WebP and searches for a smaller WebP (or lets you switch output to JPG if the destination cannot open WebP).",
+        "Set the slider to the percentage of original bytes you want to keep—for example, 60% on a 500 KB WebP targets 300 KB or less.",
+      ],
+    },
+    {
+      heading: "Quality and animation limits",
+      paragraphs: [
+        "Because lossy WebP re-encoding discards another layer of detail, inspect text edges and gradients after compression. Still images only are supported; multi-frame animated WebP files are exported as a single frame. Transparency is preserved when keeping WebP output, and flattened onto white if you switch to JPG.",
       ],
     },
   ],

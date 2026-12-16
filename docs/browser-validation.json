@@ -26,9 +26,19 @@
       "title": "How to Reduce an Image Below 100 KB or 200 KB · Image Reshaper"
     },
     {
+      "path": "/guides/when-resizing-beats-lowering-quality",
+      "status": 200,
+      "title": "When Resizing Is Better Than Lowering Image Quality · Image Reshaper"
+    },
+    {
       "path": "/guides/jpg-vs-png-vs-webp",
       "status": 200,
       "title": "JPG vs PNG vs WebP: Which Format Should You Use? · Image Reshaper"
+    },
+    {
+      "path": "/guides/why-converting-png-to-jpg-changes-transparency",
+      "status": 200,
+      "title": "Why Converting PNG to JPG Changes Transparency · Image Reshaper"
     },
     {
       "path": "/guides/convert-jpg-to-png",
@@ -49,6 +59,11 @@
       "path": "/guides/remove-exif-gps-from-photos",
       "status": 200,
       "title": "How to Remove EXIF and GPS Data From Photos · Image Reshaper"
+    },
+    {
+      "path": "/guides/how-to-verify-image-metadata-is-removed",
+      "status": 200,
+      "title": "How to Verify That Image Metadata Has Been Removed · Image Reshaper"
     },
     {
       "path": "/guides/browser-image-privacy",
@@ -221,6 +236,6 @@
     "Guide steps and measured results readable without JavaScript",
     "No browser JS errors and no third-party requests during tested flows with current disabled consent configuration"
   ],
-  "browser": "154.0.8037.98",
-  "date": "2026-10-06"
+  "browser": "159.0.8154.107",
+  "date": "2026-12-16"
 }

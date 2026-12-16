@@ -12,9 +12,13 @@ export type ContentSection = {
   table?: ContentTable;
 };
 
+export type GuideCategory =
+  "compression" | "conversion" | "resizing" | "privacy" | "troubleshooting";
+
 export type GuideMeta = {
   slug: string;
   title: string;
   description: string;
   updated: string;
+  category: GuideCategory;
 };

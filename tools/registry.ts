@@ -65,7 +65,8 @@ export const tools: ToolDefinition[] = [
     id: "compress-to-100kb",
     href: "/compress-to-100kb",
     name: "Compress to 100 KB",
-    description: "Shrink a JPG or WebP until it is 100 KB or smaller.",
+    description:
+      "Shrink a JPG, PNG, or WebP image to 100 KB or smaller in your browser (outputs JPG or WebP).",
     status: "available",
     group: "compress",
     parentId: "image-compressor",
@@ -74,7 +75,8 @@ export const tools: ToolDefinition[] = [
     id: "compress-to-200kb",
     href: "/compress-to-200kb",
     name: "Compress to 200 KB",
-    description: "Shrink a JPG or WebP until it is 200 KB or smaller.",
+    description:
+      "Shrink a JPG, PNG, or WebP image to 200 KB or smaller in your browser (outputs JPG or WebP).",
     status: "available",
     group: "compress",
     parentId: "image-compressor",
@@ -110,7 +112,8 @@ export const tools: ToolDefinition[] = [
     id: "image-cropper",
     href: "/image-cropper",
     name: "Image Cropper",
-    description: "Crop images to a custom area, common ratios, or social profile, post, and cover sizes.",
+    description:
+      "Crop images to a custom area, common ratios, or social profile, post, and cover sizes.",
     status: "available",
     group: "edit",
   },
@@ -118,7 +121,8 @@ export const tools: ToolDefinition[] = [
     id: "image-rotate",
     href: "/image-rotate",
     name: "Rotate & Flip",
-    description: "Rotate 90°, 180°, or 270° and flip images horizontally or vertically in your browser.",
+    description:
+      "Rotate 90°, 180°, or 270° and flip images horizontally or vertically in your browser.",
     status: "available",
     group: "edit",
   },
@@ -126,7 +130,8 @@ export const tools: ToolDefinition[] = [
     id: "remove-image-metadata",
     href: "/remove-image-metadata",
     name: "Remove Image Metadata",
-    description: "Strip EXIF and other metadata by re-encoding the image locally. The original file is not uploaded.",
+    description:
+      "Strip EXIF and other metadata by re-encoding the image locally. The original file is not uploaded.",
     status: "available",
     group: "edit",
   },

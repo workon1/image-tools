@@ -133,4 +133,92 @@ export const practicalGuides: Record<string, ContentSection[]> = {
       ],
     },
   ],
+  "when-resizing-beats-lowering-quality": [
+    {
+      heading: "Two levers for shrinking an image file",
+      paragraphs: [
+        "When an image exceeds an upload cap or slows down a page, you have two main levers: lowering encoder quality (compression) or reducing pixel width and height (resizing). Lowering quality forces the encoder to discard fine detail and edges across every block of pixels, while keeping all the original pixels in the file.",
+        "Reducing pixel dimensions cuts the total number of pixels the encoder has to store. Halving width and height (from 1200 × 800 to 600 × 400) reduces pixel count by 75%, which often brings a large file well below 100 KB without resorting to heavy compression artifacts.",
+      ],
+    },
+    {
+      heading: "What our Chromium quality vs. resize experiment showed",
+      paragraphs: [
+        "We ran our 733,759-byte 1200 × 800 synthetic texture JPG through both paths in Chromium. Dropping JPG quality at full 1200 × 800 dimensions reduced the file to 595,989 bytes at Q90, 422,693 bytes at Q75, 300,430 bytes at Q50, and 172,279 bytes at Q25. Reaching under 100,000 bytes at full resolution required Q15 (99,526 bytes), leaving noticeable softness.",
+        "Resizing the same image to 600 × 400 first and encoding at a high 80% quality produced an 85,761-byte file—an 88.3% reduction that beat the Q15 full-resolution file on byte size while avoiding severe block artifacts.",
+      ],
+      bullets: [
+        "Resize first when: your image is larger than the display slot (for example, a 4000 px phone photo uploaded for an 800 px blog or profile slot).",
+        "Compress without resizing when: the portal enforces exact or minimum pixel dimensions (such as 1200 × 1200) and only bytes are too high.",
+        "Combine both carefully when: you need a tiny file (under 100 KB) from a multi-megabyte camera original.",
+      ],
+    },
+    {
+      heading: "Practical workflow",
+      paragraphs: [
+        "Check the destination’s minimum width and height first. If no minimum prevents it, resize down to the largest size that still looks sharp in place, then run target compression if you still exceed the byte cap.",
+      ],
+      steps: [
+        "Open Image Resizer and check your starting dimensions.",
+        "Scale down with Lock ratio enabled to a sensible target edge (such as 800–1600 px for web or email).",
+        "If the result is still above your byte limit, pass it to Image Compressor or Compress to 100 KB.",
+        "Inspect the final image at 100% zoom before submitting.",
+      ],
+    },
+  ],
+  "why-converting-png-to-jpg-changes-transparency": [
+    {
+      heading: "Why transparent pixels disappear in JPG",
+      paragraphs: [
+        "PNG and WebP support an alpha channel—an extra value per pixel that stores how opaque or transparent each point is (from 0% invisible to 100% solid). That is why logos, stickers, and UI cutouts saved as PNG blend smoothly over any webpage background.",
+        "The JPEG (JPG) standard has no alpha channel. Every pixel in a JPG must store full opaque color values. When a converter draws a transparent PNG onto a canvas and exports JPG, every transparent or semi-transparent pixel has to be blended onto a solid background color.",
+      ],
+    },
+    {
+      heading: "Choosing the fill color instead of getting surprised",
+      paragraphs: [
+        "Many converters silently flatten transparent PNGs onto pure black or pure white. Black halos or solid white boxes around dark logos usually happen because the user did not control that background fill.",
+        "In Image Reshaper’s converter (including PNG to JPG), you can select the exact hex background color when JPG output is chosen (white by default). Match the color of the slide, email, or form where the JPG will sit—for example, our transparent 1200 × 800 fixture exported with #0000ff blue in the measured run below.",
+      ],
+    },
+    {
+      heading: "When WebP or PNG is the better option",
+      paragraphs: [
+        "If you want a smaller file than PNG without losing transparency, convert PNG to WebP instead. In our Chromium fixture comparison on the 38,158-byte transparent graphic, 80% WebP shrank the file to 8,554 bytes (77.6% smaller) while keeping transparency intact, whereas 80% JPG was 22,310 bytes and flattened the background.",
+      ],
+      steps: [
+        "Ask whether the destination truly requires JPG.",
+        "If modern websites or apps accept WebP, use PNG to WebP to keep alpha transparency and save bytes.",
+        "If a portal strictly requires JPG, use PNG to JPG and pick a background color that matches where the image will appear.",
+      ],
+    },
+  ],
+  "how-to-verify-image-metadata-is-removed": [
+    {
+      heading: "Why checking after stripping matters",
+      paragraphs: [
+        "Cameras and smartphones embed EXIF, XMP, and IPTC metadata blocks inside image files—including device model, timestamps, software tags, and GPS coordinates. Re-encoding an image through a browser Canvas creates a fresh pixel stream without copying those metadata segments, which is how Remove Image Metadata cleans a file locally.",
+        "Before sharing sensitive photos—such as home marketplace listings, field site photos, or document scans—it is worth verifying on your own device that the downloaded copy actually has no remaining camera or location fields.",
+      ],
+    },
+    {
+      heading: "What our automated fixture verified",
+      paragraphs: [
+        "In our Chromium verification suite, we took a 1200 × 800 JPG (733,795 bytes with an injected EXIF orientation tag = 6), processed it through renderImage at quality 92, and checked two things: first, that the browser rotated the pixels into upright 800 × 1200 orientation so the picture does not turn sideways; second, that the output bytes (631,169 bytes) contained no Exif header segment.",
+        "Note that Image Reshaper’s Target Compressor returns files unchanged if they are already under the byte limit in the chosen format, which preserves original metadata. Use Remove Image Metadata explicitly whenever stripping EXIF is your goal.",
+      ],
+    },
+    {
+      heading: "How to inspect the downloaded file on your device",
+      paragraphs: [
+        "After downloading the cleaned copy, inspect it using your operating system’s built-in file properties before uploading or emailing it.",
+      ],
+      steps: [
+        "Windows: right-click the downloaded image, choose Properties, open the Details tab, and confirm Camera, Date taken, and GPS latitude/longitude fields are blank.",
+        "macOS: open the downloaded file in Preview, press Command + I (or Tools → Show Inspector), and verify there is no Exif or GPS tab showing location coordinates.",
+        "iPhone / iPad: save the file to Photos or Files, open Info (i), and check that no location map or camera lens details appear.",
+        "Android: open the image details in Files or Google Photos and verify location and camera model are absent.",
+      ],
+    },
+  ],
 };

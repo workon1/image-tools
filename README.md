@@ -1,5 +1,7 @@
 # Image Tools
 
+Development map, verification modes and current engineering blockers: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
 Browser-based image tools. Convert, resize, crop, compress, encode to Base64, and generate favicons entirely in the user's browser. Files are not uploaded to a server.
 
 ## Project overview
@@ -141,6 +143,7 @@ See `.env.example`. Public settings are compiled at build time; rebuild after ch
 - `NEXT_PUBLIC_CMP_SCRIPT_URL`: exact published Google Funding Choices HTTPS script URL. No URL is guessed for the owner.
 - `NEXT_PUBLIC_CONSENT_CONFIGURED`: leave false until consent updates, denial, revocation and GPC have been tested. Third-party analytics and ads remain disabled without this configuration.
 - `NEXT_PUBLIC_ADSENSE_CLIENT_ID`: real publisher ID, used in verification metadata. The static `public/ads.txt` retains the supplied seller record.
+- `NEXT_PUBLIC_ADSENSE_VERIFICATION_ENABLED`: controls the `google-adsense-account` ownership verification meta tag independently of ad serving (defaults to `true` when client ID is set).
 - `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_ADS_APPROVED`, `NEXT_PUBLIC_ADSENSE_INLINE_SLOT`: ad serving additionally requires approval confirmation and a real placement ID. Default off.
 - Premium, API and affiliate flags are reserved and unused.
 
@@ -180,7 +183,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright node scripts/verify-production.cj
 
 `TEST_BASE_URL` can change the local test origin. These runners use existing esbuild from the dependency tree; no browser automation package is sent to site visitors. Browser results are saved to `docs/browser-validation.json`. Native iPhone/Android camera and save-to-device behavior still require physical-device testing.
 
-The security patch is Next.js 16.3.8. This environment verified a production build using `npm run build -- --webpack` after a Turbopack worker-port restriction. Use the normal build on an unrestricted deployment environment or the supported webpack option if needed.
+The security patch is Next.js 16.5.2. Use `npm run build` in an unrestricted environment or `npm run build -- --webpack` if Turbopack encounters local worker-port restrictions.
 
 ## Scripts
 

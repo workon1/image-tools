@@ -11,6 +11,10 @@ export const features = {
     measurementId: env.gaMeasurementId,
   },
   ads: {
+    verificationEnabled: env.adsenseVerificationEnabled && Boolean(env.adsenseClientId),
+    approved: env.adsApproved,
+    servingRequested: env.adsEnabled,
+    consentReady: env.consentConfigured && Boolean(env.cmpScriptUrl),
     enabled:
       env.adsEnabled && env.adsApproved && env.consentConfigured && Boolean(env.cmpScriptUrl),
     provider: env.adsenseClientId ? "adsense" : "none",

@@ -71,6 +71,40 @@ export async function runExamples() {
   const jpg = await renderImage(samples.texture, { outputFormat: "jpeg", quality: 95 });
   const jpgFile = new File([jpg.blob], "texture.jpg", { type: "image/jpeg" });
   assets["texture-original.jpg"] = await base64(jpgFile);
+  for (const quality of [90, 75, 50, 25]) {
+    const result = await renderImage(jpgFile, { outputFormat: "jpeg", quality });
+    const output = `texture-q${quality}.jpg`;
+    assets[output] = await base64(result.blob);
+    results.push({
+      sample: "jpg-quality",
+      inputFormat: "jpeg",
+      inputBytes: jpgFile.size,
+      output,
+      outputBytes: result.byteLength,
+      format: "jpeg",
+      width: result.width,
+      height: result.height,
+      quality,
+    });
+  }
+  const resizedHalf = await renderImage(jpgFile, {
+    outputFormat: "jpeg",
+    quality: 80,
+    targetWidth: 600,
+    targetHeight: 400,
+  });
+  assets["texture-600x400-q80.jpg"] = await base64(resizedHalf.blob);
+  results.push({
+    sample: "resize-vs-compress",
+    inputFormat: "jpeg",
+    inputBytes: jpgFile.size,
+    output: "texture-600x400-q80.jpg",
+    outputBytes: resizedHalf.byteLength,
+    format: "jpeg",
+    width: resizedHalf.width,
+    height: resizedHalf.height,
+    quality: 80,
+  });
   for (const target of [100000, 200000]) {
     const result = await compressToMaxBytes(jpgFile, {
       maxBytes: target,
@@ -113,7 +147,19 @@ export async function runExamples() {
       resizeMode: mode,
     });
     if (result.width !== 400 || result.height !== 400) throw Error("Exact resize failed");
-    assets[`resize-${mode}.png`] = await base64(result.blob);
+    const output = `resize-${mode}.png`;
+    assets[output] = await base64(result.blob);
+    results.push({
+      sample: "resize-modes",
+      inputFormat: "png",
+      inputBytes: samples.graphic.size,
+      output,
+      outputBytes: result.byteLength,
+      format: "png",
+      width: result.width,
+      height: result.height,
+      quality: null,
+    });
   }
   const blue = await renderImage(samples.transparent, {
     outputFormat: "jpeg",
@@ -158,10 +204,22 @@ export async function runExamples() {
     "orientation.jpg",
     { type: "image/jpeg" },
   );
-  const oriented = await renderImage(orientedFile, { outputFormat: "jpeg" });
+  const oriented = await renderImage(orientedFile, { outputFormat: "jpeg", quality: 92 });
   if (oriented.width !== 800 || oriented.height !== 1200) throw Error("EXIF orientation failed");
   const outputHeader = new TextDecoder().decode(await oriented.blob.slice(0, 256).arrayBuffer());
   if (outputHeader.includes("Exif")) throw Error("EXIF was retained");
+  assets["orientation-cleaned.jpg"] = await base64(oriented.blob);
+  results.push({
+    sample: "metadata-removal",
+    inputFormat: "jpeg",
+    inputBytes: orientedFile.size,
+    output: "orientation-cleaned.jpg",
+    outputBytes: oriented.byteLength,
+    format: "jpeg",
+    width: oriented.width,
+    height: oriented.height,
+    quality: 92,
+  });
   const padded = new File(
     [jpegBytes, new Uint8Array(20 * 1024 * 1024 - jpegBytes.length)],
     "20mb.jpg",

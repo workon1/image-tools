@@ -235,14 +235,14 @@ export const faviconContent: ContentSection[] = [
   {
     heading: "The sizes that get requested",
     paragraphs: [
-      "Different contexts ask for different files, and covering the common set avoids browsers falling back to a blurry upscale of whatever they can find. Sixteen and thirty-two pixels handle browser tabs on standard and high-density screens. Forty-eight covers Windows shortcuts. One hundred and eighty is the Apple touch icon used when someone adds your site to an iOS home screen. Android and progressive web apps request 192 and 512 pixel versions through the web app manifest.",
+      "Different contexts ask for different files, and covering the common set avoids browsers falling back to a blurry upscale of whatever they can find. Sixteen and thirty-two pixels handle browser tabs on standard and high-density screens. Forty-eight covers Windows shortcuts. One hundred and eighty is the Apple touch icon used when someone adds your site to an iOS home screen. (Android and progressive web app manifests also use 192 and 512 pixel icons, which you can export separately with Image Resizer if needed.)",
       "A favicon.ico at the site root is still worth providing. Some browsers and crawlers request that exact path directly regardless of what your HTML declares, and serving a 404 for it produces noise in your logs at best.",
     ],
   },
   {
     heading: "Generating and installing",
     paragraphs: [
-      "This generator takes a square source image, crops from the centre, and exports the sizes above along with a favicon.ico, entirely in your browser. Start from the largest clean version of your mark you have, ideally 512 pixels square or more, because downscaling produces far better results than enlarging a small source.",
+      "This generator takes a square center crop from your source image and exports 16, 32, 48, and 180 pixel PNG files along with a 32×32 favicon.ico, entirely in your browser. Start from the largest clean version of your mark you have, ideally 512 pixels square or more, because downscaling produces far better results than enlarging a small source. If your web app manifest also requires 192×192 or 512×512 icons, create those separately using the Image Resizer.",
       "After downloading, place favicon.ico at your site root and reference the PNG sizes from your document head or your framework's metadata configuration. Then check the result in a private browsing window: browsers cache favicons unusually aggressively, and a correctly installed new icon can appear stale for days in a normal window.",
     ],
   },

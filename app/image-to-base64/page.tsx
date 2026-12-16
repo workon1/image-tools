@@ -21,7 +21,17 @@ export default function ImageToBase64Page() {
         {
           question: "Should I use Base64 in production pages?",
           answer:
-            "Small icons can be inlined. Large photos bloat HTML. This tool is for encoding, not a recommendation to inline everything.",
+            "Small icons (under roughly 10 KB) can be inlined cleanly in CSS or HTML templates. Large photos bloat HTML by about 33% and cannot be cached separately by the browser.",
+        },
+        {
+          question: "Does Base64 strip EXIF metadata?",
+          answer:
+            "No. This tool encodes the exact bytes of your file. Run the photo through Remove Image Metadata first if you do not want camera or GPS tags embedded in the data URL.",
+        },
+        {
+          question: "Are my images uploaded to generate Base64?",
+          answer:
+            "No. FileReader encodes the file directly in your browser memory and never transmits image data to a server.",
         },
       ]}
     >

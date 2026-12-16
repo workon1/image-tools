@@ -55,7 +55,8 @@ export const conversionPairs: ConversionPair[] = [
     faq: [
       {
         question: "What happens to transparency?",
-        answer: "JPG cannot store transparency, so transparent pixels are filled with white.",
+        answer:
+          "JPG cannot store an alpha channel, so transparent pixels are filled with the background color you choose in the tool (white by default).",
       },
       {
         question: "Can I control quality?",
@@ -65,6 +66,11 @@ export const conversionPairs: ConversionPair[] = [
         question: "Will EXIF stay in the JPG?",
         answer:
           "No. The new file is drawn on a canvas, so camera metadata from the PNG is not copied.",
+      },
+      {
+        question: "Should I pick JPG or WebP for a transparent PNG?",
+        answer:
+          "Choose JPG only if the destination rejects WebP and PNG. Choose WebP if you need both a smaller file and transparency.",
       },
     ],
   },
@@ -106,12 +112,22 @@ export const conversionPairs: ConversionPair[] = [
       {
         question: "Why convert WebP to JPG?",
         answer:
-          "Some email clients, printers, and older software still expect JPG. This tool creates one on your device.",
+          "Some email clients, printers, CMS forms, and older desktop programs still expect JPG. This tool creates a standard JPEG on your device.",
       },
       {
         question: "Is quality lost?",
         answer:
           "WebP may already be lossy. Saving as JPG is another lossy step. Use quality 80 or higher unless you need a tiny file.",
+      },
+      {
+        question: "What happens if the WebP has transparency?",
+        answer:
+          "JPG cannot store transparency, so transparent areas are filled with your chosen background color (white by default). Use WebP to PNG if you must keep transparency.",
+      },
+      {
+        question: "Will the JPG file be larger than the WebP?",
+        answer:
+          "Usually yes at similar visual quality, because WebP compresses more efficiently than JPEG.",
       },
     ],
   },
@@ -159,6 +175,16 @@ export const conversionPairs: ConversionPair[] = [
       {
         question: "Are files uploaded?",
         answer: "No. Decoding and encoding both happen in this tab.",
+      },
+      {
+        question: "Does WebP to PNG keep transparency?",
+        answer:
+          "Yes. Both WebP and PNG support an alpha channel, so transparent backgrounds are preserved when drawn through the canvas.",
+      },
+      {
+        question: "What about animated WebP files?",
+        answer:
+          "This tool exports a single still PNG frame. Multi-frame animated WebP sequences are not preserved as animation.",
       },
     ],
   },

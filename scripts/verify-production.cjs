@@ -5,7 +5,12 @@ const assert = require("node:assert/strict");
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
-  const report = { routes: [], checks: [], browser: await browser.version(), date: "2026-10-06" };
+  const report = {
+    routes: [],
+    checks: [],
+    browser: await browser.version(),
+    date: new Date().toISOString().slice(0, 10),
+  };
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -58,7 +63,9 @@ const base = process.env.TEST_BASE_URL || "http://localhost:3100";
     }
     const missing = await context.request.get(base + "/this-page-does-not-exist");
     assert.equal(missing.status(), 404);
-    assert((await missing.text()).includes("noindex"));
+    const missingHtml = await missing.text();
+    assert(missingHtml.includes("noindex"));
+    assert(!missingHtml.includes('rel="canonical"'), "404 must not emit a homepage canonical");
     const missingGuide = await context.request.get(base + "/guides/not-a-real-guide");
     assert.equal(missingGuide.status(), 404);
     assert((await missingGuide.text()).includes("noindex"));
@@ -175,7 +182,7 @@ const base = process.env.TEST_BASE_URL || "http://localhost:3100";
     const plain = await nojs.newPage();
     await plain.goto(base + "/guides/compress-image-to-100kb");
     assert(await plain.getByText("Start with the exact limit", { exact: true }).count());
-    assert(await plain.getByText("99,526", { exact: true }).count());
+    assert(await plain.getByText("99,526 B", { exact: true }).count());
     await nojs.close();
     report.checks.push("Guide steps and measured results readable without JavaScript");
     assert.deepEqual(errors, []);
@@ -183,7 +190,10 @@ const base = process.env.TEST_BASE_URL || "http://localhost:3100";
     report.checks.push(
       "No browser JS errors and no third-party requests during tested flows with current disabled consent configuration",
     );
-    fs.writeFileSync("docs/browser-validation.json", JSON.stringify(report, null, 2) + "\n");
+    fs.writeFileSync(
+      process.env.TEST_REPORT_PATH || "docs/browser-validation.json",
+      JSON.stringify(report, null, 2) + "\n",
+    );
     console.log(JSON.stringify(report, null, 2));
   } finally {
     await browser.close();

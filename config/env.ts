@@ -57,6 +57,10 @@ export const env = {
   gaMeasurementId: readPublicEnv(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
   cmpScriptUrl: resolveCmpUrl(process.env.NEXT_PUBLIC_CMP_SCRIPT_URL),
   consentConfigured: readPublicFlag(process.env.NEXT_PUBLIC_CONSENT_CONFIGURED, false),
+  adsenseVerificationEnabled: readPublicFlag(
+    process.env.NEXT_PUBLIC_ADSENSE_VERIFICATION_ENABLED,
+    true,
+  ),
   adsApproved: readPublicFlag(process.env.NEXT_PUBLIC_ADS_APPROVED, false),
   adsEnabled: readPublicFlag(process.env.NEXT_PUBLIC_ADS_ENABLED, false),
   adsenseClientId: readPublicEnv(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID),

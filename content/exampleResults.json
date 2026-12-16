@@ -1,6 +1,6 @@
 {
-  "measuredOn": "2026-10-06",
-  "browser": "154.0.8037.98",
+  "measuredOn": "2026-12-16",
+  "browser": "159.0.8154.107",
   "method": "Synthetic 1200×800 Canvas fixtures; browser Canvas encoders; 80% quality except PNG and target search. Not a photo benchmark.",
   "results": [
     {
@@ -94,6 +94,61 @@
       "quality": 80
     },
     {
+      "sample": "jpg-quality",
+      "inputFormat": "jpeg",
+      "inputBytes": 733759,
+      "output": "texture-q90.jpg",
+      "outputBytes": 595989,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 90
+    },
+    {
+      "sample": "jpg-quality",
+      "inputFormat": "jpeg",
+      "inputBytes": 733759,
+      "output": "texture-q75.jpg",
+      "outputBytes": 422693,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 75
+    },
+    {
+      "sample": "jpg-quality",
+      "inputFormat": "jpeg",
+      "inputBytes": 733759,
+      "output": "texture-q50.jpg",
+      "outputBytes": 300430,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 50
+    },
+    {
+      "sample": "jpg-quality",
+      "inputFormat": "jpeg",
+      "inputBytes": 733759,
+      "output": "texture-q25.jpg",
+      "outputBytes": 172279,
+      "format": "jpeg",
+      "width": 1200,
+      "height": 800,
+      "quality": 25
+    },
+    {
+      "sample": "resize-vs-compress",
+      "inputFormat": "jpeg",
+      "inputBytes": 733759,
+      "output": "texture-600x400-q80.jpg",
+      "outputBytes": 85761,
+      "format": "jpeg",
+      "width": 600,
+      "height": 400,
+      "quality": 80
+    },
+    {
       "sample": "target-size",
       "inputBytes": 733759,
       "output": "texture-100kb.jpg",
@@ -112,6 +167,50 @@
       "quality": 28,
       "width": 1200,
       "height": 800
+    },
+    {
+      "sample": "resize-modes",
+      "inputFormat": "png",
+      "inputBytes": 38173,
+      "output": "resize-fit.png",
+      "outputBytes": 11570,
+      "format": "png",
+      "width": 400,
+      "height": 400,
+      "quality": null
+    },
+    {
+      "sample": "resize-modes",
+      "inputFormat": "png",
+      "inputBytes": 38173,
+      "output": "resize-crop.png",
+      "outputBytes": 13047,
+      "format": "png",
+      "width": 400,
+      "height": 400,
+      "quality": null
+    },
+    {
+      "sample": "resize-modes",
+      "inputFormat": "png",
+      "inputBytes": 38173,
+      "output": "resize-stretch.png",
+      "outputBytes": 12472,
+      "format": "png",
+      "width": 400,
+      "height": 400,
+      "quality": null
+    },
+    {
+      "sample": "metadata-removal",
+      "inputFormat": "jpeg",
+      "inputBytes": 733795,
+      "output": "orientation-cleaned.jpg",
+      "outputBytes": 631169,
+      "format": "jpeg",
+      "width": 800,
+      "height": 1200,
+      "quality": 92
     }
   ],
   "checks": {

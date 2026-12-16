@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { features } from "@/config/features";
 import { ConsentManager } from "@/components/ConsentManager";
-import { env } from "@/config/env";
 import { AnalyticsPageView } from "@/components/AnalyticsPageView";
 import { ConsentMode } from "@/components/ConsentMode";
 import { Footer } from "@/components/Footer";
@@ -37,7 +37,9 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  other: env.adsenseClientId ? { "google-adsense-account": env.adsenseClientId } : {},
+  other: features.ads.verificationEnabled
+    ? { "google-adsense-account": features.ads.clientId }
+    : {},
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name }],
   robots: {
@@ -56,9 +58,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.defaultTitle,
     description: siteConfig.description,
-  },
-  alternates: {
-    canonical: siteConfig.url,
   },
 };
 

@@ -6,11 +6,26 @@ import { sanitizePayload } from "@/lib/analytics";
 import { AdSlot } from "@/components/AdSlot";
 vi.mock("@/config/features", () => ({
   features: {
-    ads: { enabled: false, inlineSlotId: "real-slot", clientId: "ca-pub-test" },
+    ads: {
+      verificationEnabled: true,
+      approved: false,
+      servingRequested: false,
+      consentReady: false,
+      enabled: false,
+      provider: "adsense",
+      inlineSlotId: "real-slot",
+      clientId: "ca-pub-test",
+    },
     analytics: { enabled: false, provider: "none" },
   },
 }));
 describe("privacy and ad gates", () => {
+  it("keeps ownership verification separate from ad serving", async () => {
+    const { features } = await import("@/config/features");
+    expect(features.ads.verificationEnabled).toBe(true);
+    expect(features.ads.clientId).toBe("ca-pub-test");
+    expect(features.ads.enabled).toBe(false);
+  });
   it("does not render an ad or load an ad script when disabled", () => {
     render(<AdSlot slot="inline" />);
     expect(screen.queryByLabelText("Advertisement")).toBeNull();
