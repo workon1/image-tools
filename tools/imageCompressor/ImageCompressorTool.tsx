@@ -95,7 +95,11 @@ export function ImageCompressorTool({
         </p>
         <ErrorBanner messages={selection.errors} />
         {!activeImage ? (
-          <ImageUploader onFiles={selection.selectFiles} disabled={working} />
+          <ImageUploader
+            onFiles={selection.selectFiles}
+            disabled={working}
+            acceptedFormat={lockedInput}
+          />
         ) : (
           <>
             <SelectedImageList
@@ -220,7 +224,12 @@ export function ImageCompressorTool({
                 Start over
               </button>
             </div>
-            <ImageUploader onFiles={selection.selectFiles} disabled={working} compact />
+            <ImageUploader
+              onFiles={selection.selectFiles}
+              disabled={working}
+              compact
+              acceptedFormat={lockedInput}
+            />
           </>
         )}
       </div>

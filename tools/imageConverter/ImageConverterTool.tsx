@@ -48,7 +48,11 @@ export function ImageConverterTool({
         <ErrorBanner messages={converter.errors} />
 
         {!converter.activeImage ? (
-          <ImageUploader onFiles={converter.selectFiles} disabled={converter.converting} />
+          <ImageUploader
+            onFiles={converter.selectFiles}
+            disabled={converter.converting}
+            acceptedFormat={lockedInput}
+          />
         ) : (
           <>
             {converter.images.length > 1 ? (
@@ -198,6 +202,7 @@ export function ImageConverterTool({
               onFiles={converter.selectFiles}
               disabled={converter.converting}
               compact
+              acceptedFormat={lockedInput}
             />
           </>
         )}

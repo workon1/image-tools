@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17  
 **Branch:** `stage-3-preview` *(branched from `main` at `3b241c6`; `main` and live `https://imagereshaper.com` remain untouched)*  
-**Preview URL:** https://imagereshaper-preview.image-tools.workers.dev (`X-Robots-Tag: noindex, nofollow`, Version ID `d2c56ee8-8c3b-46fd-b5ea-d5e43350c7e9`)  
+**Preview URL:** https://imagereshaper-preview.image-tools.workers.dev (`X-Robots-Tag: noindex, nofollow`, Version ID `5733cf75-a0c3-418e-a376-75e9473c2def`)  
 **AdSense Review Status:** `UNKNOWN` *(pending owner confirmation in Google AdSense Policy Center / Sites)*
 
 ---
@@ -87,7 +87,8 @@ Preserved Search Console baseline (owner-provided; not queried directly): `717` 
 ### F. Build, Security, Preview & Clean Production Indexing Checks
 
 - **`npm ci`:** Exited `0` (`added 534 packages`, local runtime `node v26.6.0` / `npm 11.18.0`; `.nvmrc` `24.22.1` and `packageManager: npm@10.9.2` preserved untouched).
-- **`npm run verify`:** Passed (`eslint .`, `tsc --noEmit`, Vitest **`18/18` test files / `78/78` tests passed**).
+- **`npm run verify`:** Passed (`eslint .`, `tsc --noEmit`, Vitest **`19/19` test files / `82/82` tests passed**, including [imageUploader.test.tsx](file:///Users/dimpu/Desktop/Project/Image_tools/lib/__tests__/imageUploader.test.tsx)).
+- **Desktop vs. mobile uploader & camera capture (`components/ImageUploader.tsx`):** Fixed desktop `Use camera` falling back to the OS Files folder (`capture="environment"` is ignored by desktop browsers): desktop (`(pointer: coarse)` false) now opens local `navigator.mediaDevices.getUserMedia` camera capture (`camera-photo.jpg`) or shows a clear permission/availability notice without opening Files; mobile coarse-pointer keeps native `<input type="file" accept="image/*" capture="environment">`; format-locked PNG/WebP tools (`/compress-png`, `/png-to-*`, `/compress-webp`, `/webp-to-*`) receive `acceptedFormat={lockedInput}`, filter the picker cleanly, and omit `Use camera` because cameras output JPEG. Also added clipboard image paste (`Ctrl+V` / `Cmd+V`).
 - **`npm run security`:** Passed (`npm audit --omit=dev` -> **`found 0 vulnerabilities`**).
 - **`npm run build -- --webpack`:** Exited `0`, generated **`55/55` static routes** in `./out` (`47` URLs in `out/sitemap.xml` reflecting the 45 on `main` + preview `/application-photo-studio` + `/guides/browser-image-compression-benchmark`).
 - **Clean `./out` noindex verification:** `grep -l "noindex" out/*.html out/guides/*.html` matched **only** `out/404.html` and `out/_not-found.html`. `out/_headers` contains zero `noindex` directives; `out/robots.txt` allows `/` cleanly.
