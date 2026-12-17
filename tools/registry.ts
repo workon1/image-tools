@@ -48,7 +48,8 @@ export const tools: ToolDefinition[] = [
     id: "image-resizer",
     href: "/image-resizer",
     name: "Image Resizer",
-    description: "Resize images to exact pixel dimensions without uploading them.",
+    description:
+      "Resize JPG, PNG, and WebP to exact pixels, cm, mm, or inches with optional min/max KB bounds and verified output.",
     status: "available",
     group: "edit",
   },
@@ -94,7 +95,8 @@ export const tools: ToolDefinition[] = [
     id: "compress-png",
     href: "/compress-png",
     name: "Compress PNG",
-    description: "Shrink PNG images by writing a smaller JPG or WebP in your browser.",
+    description:
+      "Compress PNG files while preserving PNG and transparency by default, or explicitly switch to JPG or WebP.",
     status: "available",
     group: "compress",
     parentId: "image-compressor",
@@ -150,6 +152,33 @@ export const tools: ToolDefinition[] = [
     description: "Create favicon.ico and PNG icons from any JPG, PNG, or WebP image.",
     status: "available",
     group: "export",
+  },
+  {
+    id: "application-photo-studio",
+    href: "/application-photo-studio",
+    name: "Application Photo & Signature Studio",
+    description:
+      "Prepare form photographs and signatures to custom pixel dimensions and min/max KB caps locally.",
+    status: "available",
+    group: "edit",
+  },
+  {
+    id: "image-metadata-inspector",
+    href: "/image-metadata-inspector",
+    name: "Image Metadata Inspector",
+    description:
+      "Inspect EXIF camera tags, GPS coordinates, XMP, ICC profiles, and PPI chunks without uploading.",
+    status: "available",
+    group: "edit",
+  },
+  {
+    id: "image-dimensions-calculator",
+    href: "/image-dimensions-calculator",
+    name: "Dimensions & Print Calculator",
+    description:
+      "Convert pixels, cm, mm, and inches at custom PPI, check aspect ratios, and compute megapixels locally.",
+    status: "available",
+    group: "edit",
   },
 ];
 

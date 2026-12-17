@@ -9,7 +9,12 @@ const RELATED: Record<string, string[]> = {
   "png-to-webp": ["webp-to-png", "png-to-jpg", "image-compressor", "jpg-to-webp"],
   "webp-to-png": ["png-to-webp", "webp-to-jpg", "image-cropper", "favicon-generator"],
   "heic-to-jpg": ["image-converter", "image-compressor", "image-resizer", "remove-image-metadata"],
-  "image-resizer": ["image-cropper", "image-compressor", "image-rotate", "image-converter"],
+  "image-resizer": [
+    "image-dimensions-calculator",
+    "image-cropper",
+    "image-compressor",
+    "application-photo-studio",
+  ],
   "image-compressor": ["compress-jpg", "compress-png", "compress-webp", "image-resizer"],
   "compress-jpg": ["compress-png", "jpg-to-webp", "image-resizer", "remove-image-metadata"],
   "compress-png": ["png-to-jpg", "png-to-webp", "image-compressor", "image-resizer"],
@@ -18,9 +23,32 @@ const RELATED: Record<string, string[]> = {
   "compress-to-200kb": ["compress-to-100kb", "image-compressor", "jpg-to-webp", "image-resizer"],
   "image-cropper": ["image-resizer", "image-rotate", "favicon-generator", "image-compressor"],
   "image-rotate": ["image-cropper", "image-resizer", "remove-image-metadata", "image-converter"],
-  "remove-image-metadata": ["image-compressor", "image-converter", "png-to-jpg", "image-rotate"],
+  "remove-image-metadata": [
+    "image-metadata-inspector",
+    "image-compressor",
+    "image-converter",
+    "image-rotate",
+  ],
+  "image-metadata-inspector": [
+    "remove-image-metadata",
+    "image-resizer",
+    "image-to-base64",
+    "image-rotate",
+  ],
+  "image-dimensions-calculator": [
+    "image-resizer",
+    "image-cropper",
+    "application-photo-studio",
+    "image-metadata-inspector",
+  ],
   "image-to-base64": ["favicon-generator", "image-converter", "remove-image-metadata"],
   "favicon-generator": ["image-cropper", "image-resizer", "image-to-base64"],
+  "application-photo-studio": [
+    "image-cropper",
+    "image-resizer",
+    "compress-to-100kb",
+    "remove-image-metadata",
+  ],
 };
 
 export function getRelatedTools(toolId: string): ToolDefinition[] {

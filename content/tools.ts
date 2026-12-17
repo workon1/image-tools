@@ -195,16 +195,16 @@ export const compressPageContent: Record<string, ContentSection[]> = {
   ],
   "compress-png": [
     {
-      heading: "Why PNG files stay large—and how this tool shrinks them",
+      heading: "Preserving PNG by default — and how file size drops",
       paragraphs: [
-        "PNG uses lossless compression: every exact pixel value is stored. Re-saving a photographic PNG as PNG rarely reduces size meaningfully. On our 1200 × 800 synthetic texture, lossless PNG stayed 2,457,363 bytes, whereas converting to JPG at 80% quality dropped it to 463,140 bytes (81.2% smaller).",
-        "This tool accepts your PNG and writes a smaller JPG or WebP aiming for your chosen percentage of the original bytes. Choose WebP if you need to keep transparent backgrounds (our transparent 38,158-byte PNG shrank to 8,554 bytes as 80% WebP—77.6% smaller). Choose JPG when the destination does not accept WebP and transparency can be filled with white.",
+        "PNG uses lossless compression, so every exact pixel and alpha channel is kept intact. Because lossless PNG has no quality slider, keeping PNG output reduces bytes automatically by stepping down pixel dimensions when needed to reach your percentage cap.",
+        "If you must shrink bytes without reducing pixel width and height, you can explicitly switch the output selector to WebP (lossy encoding, preserves transparency) or JPG (lossy encoding, fills transparent pixels with your chosen background color). Converting to JPG or WebP never happens silently.",
       ],
     },
     {
-      heading: "When you must keep a file as PNG",
+      heading: "Benchmark context: lossless PNG vs. optional WebP/JPG",
       paragraphs: [
-        "If an upload form strictly requires a .png extension and rejects JPG or WebP, reduce pixel dimensions in the Image Resizer first (fewer pixels means fewer bytes even in lossless PNG) rather than converting formats here.",
+        "In our Chromium benchmark on a 1200 × 800 textured graphic, lossless PNG measured 2,457,363 bytes, whereas explicitly exporting to JPG at 80% quality dropped to 463,140 bytes (81.2% smaller). On a transparent 38,158-byte graphic PNG, explicitly switching to 80% WebP dropped to 8,554 bytes (77.6% smaller) while retaining transparency.",
       ],
     },
   ],

@@ -22,11 +22,28 @@ export function ResultSummary({
   const diff = sizeDifference(originalBytes, convertedBytes);
   const actualPercent = outputSizePercent(originalBytes, convertedBytes);
   const targetPercent = targetBytes != null ? outputSizePercent(originalBytes, targetBytes) : null;
+  const enlarged = convertedBytes > originalBytes;
 
   return (
-    <div className="rounded-2xl bg-success/[0.07] p-5">
-      <p className="text-sm font-semibold text-success">
-        {diff.saved ? "Nice — your file got smaller." : "Ready to download."} {diff.label}
+    <div
+      className={
+        enlarged
+          ? "rounded-2xl border border-amber-600/30 bg-amber-500/10 p-5"
+          : "rounded-2xl bg-success/[0.07] p-5"
+      }
+    >
+      <p
+        className={
+          enlarged
+            ? "text-sm font-semibold text-amber-800 dark:text-amber-300"
+            : "text-sm font-semibold text-success"
+        }
+      >
+        {enlarged
+          ? `Larger than original — output grew by ${diff.percent}%.`
+          : diff.saved
+            ? `Nice — your file got smaller. ${diff.label}`
+            : `Ready to download. ${diff.label}`}
       </p>
       {targetBytes != null ? (
         <p className="mt-2 text-sm leading-6 text-muted">

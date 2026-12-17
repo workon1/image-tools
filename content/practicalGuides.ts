@@ -221,4 +221,49 @@ export const practicalGuides: Record<string, ContentSection[]> = {
       ],
     },
   ],
+  "browser-image-compression-benchmark": [
+    {
+      heading: "Research question & reproducible test setup",
+      paragraphs: [
+        "Can browser-based image processing reliably satisfy exact file-size ceilings (20 KB, 50 KB, 100 KB, and 200 KB) and fixed pixel dimensions consistently across browser engines? On 16 December 2026 we ran Image Reshaper’s actual production encoders (renderImage, renderDecodedImage, and compressToMaxBytes) in headless Google Chrome 159.0.8154.107 (Blink/Skia) and WebKit 27.2 (Apple CoreGraphics) across six deterministic Canvas fixtures exported identically as lossless PNG inputs.",
+        "Fixtures covered a 1200 × 800 smooth gradient with soft grain (photo_like), 1200 × 800 uncorrelated noise (high_entropy), 1200 × 800 flat UI graphic, 1200 × 800 transparent graphic, 600 × 800 synthetic portrait frame, and 600 × 200 synthetic scanned signature. No camera photographs or fabricated estimates were used, and different content or Firefox/mobile hardware can still produce different exact byte counts.",
+      ],
+    },
+    {
+      heading: "Chrome vs. WebKit JPEG size divergence at identical quality",
+      paragraphs: [
+        "Passing the exact same canvas.toBlob('image/jpeg', quality) parameter yields substantially larger files on WebKit 27.2 than on Chrome 159 across every photographic and portrait fixture—from 55.5% larger on 600 × 800 portrait Q90 to 186.4% larger on 1200 × 800 smooth gradient Q50.",
+      ],
+      table: {
+        caption: "Identical lossless source fixtures encoded at matched Canvas quality sliders",
+        columns: ["Fixture & Quality", "Chrome 159 JPG", "WebKit 27.2 JPG", "WebKit vs Chrome", "Chrome 159 WebP"],
+        rows: [
+          ["photo_like (1200×800, Q90)", "183,568 B (14.8 ms)", "342,597 B (21.0 ms)", "+86.6%", "181,680 B (64.2 ms)"],
+          ["photo_like (1200×800, Q50)", "27,040 B (11.9 ms)", "77,444 B (13.0 ms)", "+186.4%", "11,800 B (37.5 ms)"],
+          ["photo_like (1200×800, Q10)", "7,592 B (13.1 ms)", "19,152 B (13.0 ms)", "+152.3%", "6,148 B (34.3 ms)"],
+          ["portrait_sim (600×800, Q90)", "13,903 B (2.9 ms)", "21,621 B (4.0 ms)", "+55.5%", "6,692 B (12.6 ms)"],
+          ["signature_sim (600×200, Q50)", "3,956 B (1.1 ms)", "5,839 B (1.0 ms)", "+47.6%", "2,456 B (3.6 ms)"],
+        ],
+      },
+    },
+    {
+      heading: "When fixed dimensions conflict with strict byte caps",
+      paragraphs: [
+        "When an application form locks width and height (so adaptive tools cannot downscale), encoder minimums create browser-dependent size floors. In our tests, 32-bit RGBA Canvas PNG ignores the quality parameter and stays 1,685,599–1,907,403 B on photo_like 1200 × 800—exceeding every 20–200 KB limit in that encoder. For JPEG on flat_graphic 1200 × 800 aiming for 20,000 B, Chrome 159 fits at full 1200 × 800, whereas WebKit 27.2 hits a Q10 floor at 23,393 B and would have to downscale to 984 × 656 to pass. On high_entropy 1200 × 800 aiming for 100 KB, Chrome 159 stays 1200 × 800 while WebKit 27.2 hits a 171,176 B floor and downscales to 984 × 656.",
+        "WebP adds two further constraints: WebKit 27.2 returns a PNG fallback on canvas.toBlob('image/webp'), which Image Reshaper rejects cleanly rather than saving mislabeled bytes; and in Chrome 159, WebP encoding runs 4×–12× slower per pass than JPEG and hits a 218 KB floor on uncorrelated 1200 × 800 pixel noise (requiring downscaling to 365 × 244 over 43 passes / 1,025 ms to meet 20 KB).",
+      ],
+    },
+    {
+      heading: "Practical takeaways & downloadable benchmark data",
+      paragraphs: [
+        "These measured differences reflect Chrome 159 and Playwright WebKit 27.2 on macOS ARM64 across six synthetic Canvas fixtures; real photographs and other Safari or browser versions can behave differently.",
+      ],
+      bullets: [
+        "Never expect arbitrary images at locked high pixel counts to meet tiny byte caps (such as 20 KB) across every browser encoder—especially under tested WebKit 27.2 JPEG floors.",
+        "Choose JPG rather than PNG for strict 10–200 KB form uploads unless transparency or lossless line art is explicitly required.",
+        "Transparency stays [0,0,0,0] in PNG and Chrome WebP (8,554 B), whereas JPG flattens transparent pixels to solid fill.",
+        "Download the raw measured Chrome 159 vs WebKit 27.2 benchmark files from /examples/cross-browser-benchmark-2026.json and /examples/cross-browser-benchmark-2026.csv (methodology and complete analysis in ORIGINAL_BENCHMARK_REPORT.md).",
+      ],
+    },
+  ],
 };
