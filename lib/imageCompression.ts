@@ -51,12 +51,13 @@ export async function compressToMaxBytes(
     outputFormat: ImageFormat;
     width: number;
     height: number;
+    background?: string;
     sourceFormat?: ImageFormat;
     signal?: AbortSignal;
     onProgress?: (attempt: number) => void;
   },
 ): Promise<RenderResult> {
-  const { maxBytes, outputFormat, signal, sourceFormat } = options;
+  const { maxBytes, outputFormat, signal, sourceFormat, background } = options;
 
   if (!Number.isFinite(maxBytes) || maxBytes < 1) {
     throw new AppError("conversion_failed", "Choose a positive file-size target.");
@@ -93,6 +94,7 @@ export async function compressToMaxBytes(
         const result = await renderDecodedImage(decoded, {
           outputFormat,
           quality,
+          background,
           targetWidth: width,
           targetHeight: height,
           signal,

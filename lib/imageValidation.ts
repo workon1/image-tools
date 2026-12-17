@@ -52,10 +52,14 @@ async function readBlobBytes(blob: Blob): Promise<Uint8Array> {
   });
 }
 
-export async function detectImageFormat(file: File): Promise<ImageFormat | null> {
-  const header = await readFileHeader(file, 16);
+export async function detectBlobFormat(blob: Blob): Promise<ImageFormat | null> {
+  const header = await readBlobBytes(blob.slice(0, 16));
   if (isSvgBytes(header)) return null;
   return detectFormatFromBytes(header);
+}
+
+export async function detectImageFormat(file: File): Promise<ImageFormat | null> {
+  return detectBlobFormat(file);
 }
 
 export function hasAcceptedExtension(filename: string): boolean {

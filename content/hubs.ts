@@ -70,16 +70,17 @@ export const compressorHubContent: ContentSection[] = [
 
 export const resizerContent: ContentSection[] = [
   {
-    heading: "When to resize an image",
+    heading: "Exact pixels, physical units, and PPI math",
     paragraphs: [
-      "Resize when a platform asks for exact pixel dimensions, when a photo is far larger than a web layout needs, or when you want to shrink a file before compressing it. Uploading a 6000-pixel camera original to a blog that displays at 800 pixels wastes bandwidth and often trips upload limits. Setting the long edge to the display size first, then compressing, produces a cleaner result than compressing the giant original alone.",
-      "This tool lets you set width and height directly and choose whether to lock the aspect ratio. Locking the ratio avoids stretching faces and logos. Unlocking it is useful for forced crops into a square avatar slot, though the dedicated cropper is usually clearer when you need to choose which part of the frame to keep.",
+      "Resize quickly in pixels or switch units to centimetres (cm), millimetres (mm), or inches (in) paired with a custom PPI setting such as 300 PPI for print/application specifications or 96 PPI for screen layouts. Physical measurements convert directly into an integer pixel grid using Math.round((mm / 25.4) × PPI)—for example, 3.5 × 4.5 cm at 300 PPI equals 413 × 531 pixels.",
+      "Important metadata distinction: browser Canvas export sets the true pixel grid cleanly and strips EXIF/JFIF pHYs resolution headers for privacy, so no PPI metadata field is written inside the downloaded file. Most modern web forms inspect pixel dimensions and file size directly.",
     ],
   },
   {
-    heading: "Upscaling limits",
+    heading: "Fit & Pad, Crop, or Stretch — plus optional min/max KB bounds",
     paragraphs: [
-      "Browsers can enlarge a small image, but they cannot invent real detail. Upscaling a 400-pixel icon to 2000 pixels will look soft. Prefer exporting at the size you need from the original source when you have it. Downscaling is the reliable direction for photos destined for the web, email, and most forms.",
+      "Keep Lock ratio checked to scale proportionally without distortion, or uncheck it to pick how mismatched dimensions behave: Fit & Pad keeps the full subject inside transparent (PNG/WebP) or solid color margins, Crop fills the target box by center-trimming excess edges, and Stretch adjusts width and height independently.",
+      "When a form enforces both pixel dimensions and kilobyte caps (for example 20 KB–100 KB), open Set file-size limits to search encoder quality without silently shrinking your pixels. If maximum quality still stays under a minimum KB floor, the resizer will never add dummy bytes or silently alter dimensions; you can review format trade-offs (such as lossless PNG vs. JPG) or explicitly opt into proportional upscaling if exact pixel dimensions are optional.",
     ],
   },
 ];

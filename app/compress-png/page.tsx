@@ -6,7 +6,7 @@ import { ImageCompressorTool } from "@/tools/imageCompressor/ImageCompressorTool
 export const metadata = createPageMetadata({
   title: "Compress PNG Images Online",
   description:
-    "Compress PNG images in your browser. PNG is lossless, so this tool writes a smaller JPG or WebP. Files are not uploaded.",
+    "Compress PNG images in your browser while preserving lossless PNG and transparency by default, or explicitly switch to WebP or JPG. Files never leave your device.",
   path: "/compress-png",
 });
 
@@ -14,20 +14,20 @@ export default function CompressPngPage() {
   return (
     <ToolPage
       title="Compress PNG Images Online"
-      description="PNG is lossless, so saving PNG again rarely shrinks. This page accepts a PNG and writes JPG or WebP at a target percent of the original bytes. Processing stays on your device."
+      description="Preserves lossless PNG and transparency by default, scaling pixel dimensions when needed to reach a smaller byte target. Switch explicitly to WebP or JPG only if you choose lossy encoding."
       path="/compress-png"
       toolId="compress-png"
       content={compressPageContent["compress-png"]}
       faq={[
         {
-          question: "Why not keep PNG?",
+          question: "Does this keep my file as a PNG?",
           answer:
-            "PNG stores every pixel losslessly. Re-encoding PNG usually stays large. JPG and WebP can actually get smaller.",
+            "Yes. PNG is selected by default so your output keeps lossless pixels, transparency, and a .png extension unless you explicitly switch the output format to WebP or JPG.",
         },
         {
-          question: "What happens to transparency?",
+          question: "What happens if I switch to JPG or WebP?",
           answer:
-            "JPG fills transparent pixels with white. WebP can keep transparency. Choose WebP if you need a smaller file with an alpha channel.",
+            "Switching output format converts with lossy compression. WebP preserves transparent pixels, whereas JPG removes transparency and fills transparent pixels with your chosen background color (white by default).",
         },
         {
           question: "Are files uploaded?",

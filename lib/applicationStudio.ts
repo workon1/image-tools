@@ -1,19 +1,29 @@
-import { MIN_QUALITY, MAX_QUALITY } from "@/lib/constants";
+import {
+  DEFAULT_QUALITY,
+  MAX_IMAGE_DIMENSION,
+  MAX_IMAGE_PIXELS,
+  MAX_QUALITY,
+  MIN_QUALITY,
+} from "@/lib/constants";
 import { AppError } from "@/lib/errors";
 import type { ImageFormat } from "@/lib/formatUtils";
 import type { ApplicationDocumentKind } from "@/lib/applicationPresets";
-import { decodeImage } from "@/lib/imageInspection";
+import { decodeImage, type DecodedImage } from "@/lib/imageInspection";
 import { renderDecodedImage, type RenderResult } from "@/lib/imageRender";
 
 export type StudioOptions = {
-  documentKind: ApplicationDocumentKind;
+  documentKind?: ApplicationDocumentKind | "generic";
   outputFormat: ImageFormat;
   targetWidth: number;
   targetHeight: number;
   resizeMode: "crop" | "fit" | "stretch";
+  background?: string;
   minBytes: number;
   maxBytes: number;
-  cleanupSignaturePaper: boolean;
+  fixedQuality?: number;
+  exactDimensionsRequired?: boolean;
+  allowUpscaleForMinBytes?: boolean;
+  cleanupSignaturePaper?: boolean;
   signal?: AbortSignal;
   onProgress?: (attempt: number) => void;
 };
@@ -25,6 +35,7 @@ export type StudioChecklist = {
   belowMinBytes: boolean;
   aboveMaxBytes: boolean;
   metadataStripped: boolean;
+  upscaled: boolean;
 };
 
 export type StudioProcessResult = {
@@ -99,24 +110,128 @@ function applySignaturePaperCleanup(
 
 export function evaluateSizeChecklist(
   result: Pick<RenderResult, "format" | "width" | "height" | "byteLength" | "unchanged">,
-  options: Pick<StudioOptions, "outputFormat" | "targetWidth" | "targetHeight" | "minBytes" | "maxBytes">,
+  options: Pick<
+    StudioOptions,
+    "outputFormat" | "targetWidth" | "targetHeight" | "minBytes" | "maxBytes" | "exactDimensionsRequired"
+  >,
 ): StudioChecklist {
   const belowMinBytes = options.minBytes > 0 && result.byteLength < options.minBytes;
   const aboveMaxBytes = options.maxBytes > 0 && result.byteLength > options.maxBytes;
+  const exactDimensions =
+    result.width === options.targetWidth && result.height === options.targetHeight;
+  const upscaled = result.width > options.targetWidth || result.height > options.targetHeight;
+  const exactRequired = options.exactDimensionsRequired !== false;
 
   return {
     formatMatches: result.format === options.outputFormat,
-    dimensionsMatch:
-      result.width === options.targetWidth && result.height === options.targetHeight,
+    dimensionsMatch: exactRequired ? exactDimensions : exactDimensions || upscaled,
     withinSizeRange: !belowMinBytes && !aboveMaxBytes,
     belowMinBytes,
     aboveMaxBytes,
     metadataStripped: !result.unchanged,
+    upscaled,
   };
 }
 
+function alternativeFormatHint(outputFormat: ImageFormat): string {
+  if (outputFormat === "webp") {
+    return "Alternative format: switching to JPG at high quality or lossless PNG typically produces a larger file at the same pixel dimensions.";
+  }
+  if (outputFormat === "jpeg") {
+    return "Alternative format: switching to lossless PNG typically produces a larger file at the same pixel dimensions.";
+  }
+  return "PNG is already lossless; this pixel content compresses tightly at these dimensions.";
+}
+
+function buildBelowMinNote(options: StudioOptions, actualBytes: number): string {
+  const exactRequired = options.exactDimensionsRequired !== false;
+  const qualityPart =
+    options.outputFormat === "png"
+      ? `Lossless PNG at ${options.targetWidth} × ${options.targetHeight} encoded to ${actualBytes.toLocaleString()} bytes, which is below your ${options.minBytes.toLocaleString()}-byte minimum.`
+      : `Highest supported quality (${MAX_QUALITY}%) at ${options.targetWidth} × ${options.targetHeight} produced ${actualBytes.toLocaleString()} bytes, which is below your ${options.minBytes.toLocaleString()}-byte minimum.`;
+  const altPart = alternativeFormatHint(options.outputFormat);
+
+  if (exactRequired) {
+    return (
+      `${qualityPart} ${altPart} Because exact dimensions are marked mandatory, no upscaling or artificial byte padding was performed. ` +
+      `If exact dimensions are optional, uncheck "Exact dimensions are mandatory" to allow explicit proportional upscaling; otherwise this dimension and byte combination is impossible in this browser encoder.`
+    );
+  }
+  if (!options.allowUpscaleForMinBytes) {
+    return (
+      `${qualityPart} ${altPart} Enable "Allow proportional upscaling to reach minimum KB" if larger dimensions are acceptable, or choose a lower minimum size.`
+    );
+  }
+  return (
+    `${qualityPart} ${altPart} Even proportional upscaling within browser pixel limits (${MAX_IMAGE_DIMENSION} px / 25 MP) or your maximum byte cap could not satisfy this requested combination.`
+  );
+}
+
+async function encodeWithinBoundsForDimensions(
+  decoded: DecodedImage,
+  width: number,
+  height: number,
+  options: StudioOptions,
+  afterDraw: StudioOptions["documentKind"] extends never
+    ? never
+    : ((context: CanvasRenderingContext2D, w: number, h: number) => void) | undefined,
+  onAttempt: () => void,
+): Promise<RenderResult> {
+  if (options.outputFormat === "png") {
+    onAttempt();
+    return renderDecodedImage(decoded, {
+      outputFormat: "png",
+      targetWidth: width,
+      targetHeight: height,
+      resizeMode: options.resizeMode,
+      background: options.background,
+      signal: options.signal,
+      afterDraw,
+    });
+  }
+
+  let bestInRange: RenderResult | null = null;
+  let smallestResult: RenderResult | null = null;
+  let low = MIN_QUALITY;
+  let high = MAX_QUALITY;
+
+  while (low <= high) {
+    if (options.signal?.aborted) throw new AppError("cancelled");
+    onAttempt();
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    const quality = Math.floor((low + high) / 2);
+    const candidate = await renderDecodedImage(decoded, {
+      outputFormat: options.outputFormat,
+      quality,
+      targetWidth: width,
+      targetHeight: height,
+      resizeMode: options.resizeMode,
+      background: options.background,
+      signal: options.signal,
+      afterDraw,
+    });
+
+    if (!smallestResult || candidate.byteLength < smallestResult.byteLength) {
+      smallestResult = candidate;
+    }
+
+    const capOk = options.maxBytes <= 0 || candidate.byteLength <= options.maxBytes;
+    if (capOk) {
+      if (!bestInRange || candidate.byteLength > bestInRange.byteLength) {
+        bestInRange = candidate;
+      }
+      low = quality + 1;
+    } else {
+      high = quality - 1;
+    }
+  }
+
+  return bestInRange ?? smallestResult!;
+}
+
 /**
- * Encodes at exact fixed dimensions (never silently downscales required form pixels)
+ * Encodes at requested dimensions (never silently downscaling or padding bytes)
  * and evaluates whether the browser encoder satisfies [minBytes, maxBytes].
  */
 export async function processApplicationAsset(
@@ -129,86 +244,97 @@ export async function processApplicationAsset(
   }
 
   const shouldCleanSignature =
-    options.documentKind === "signature" && options.cleanupSignaturePaper;
+    options.documentKind === "signature" && Boolean(options.cleanupSignaturePaper);
   const afterDraw = shouldCleanSignature ? applySignaturePaperCleanup : undefined;
+  const resolvedBackground =
+    options.background !== undefined
+      ? options.background
+      : options.documentKind === "photograph" || options.documentKind === "signature"
+        ? "#ffffff"
+        : undefined;
+  const normalizedOptions: StudioOptions = { ...options, background: resolvedBackground };
 
   const decoded = await decodeImage(file, options.signal);
   let attempts = 0;
+  const onAttempt = () => options.onProgress?.(++attempts);
 
   try {
-    let bestInRange: RenderResult | null = null;
-    let smallestResult: RenderResult | null = null;
-    let highestQualityResult: RenderResult | null = null;
-
-    if (options.outputFormat === "png") {
-      options.onProgress?.(++attempts);
-      const pngResult = await renderDecodedImage(decoded, {
-        outputFormat: "png",
-        targetWidth: options.targetWidth,
-        targetHeight: options.targetHeight,
-        resizeMode: options.resizeMode,
-        background: "#ffffff",
-        signal: options.signal,
+    if (options.minBytes <= 0 && options.maxBytes <= 0) {
+      onAttempt();
+      const single = await renderDecodedImage(decoded, {
+        outputFormat: normalizedOptions.outputFormat,
+        quality: options.fixedQuality ?? DEFAULT_QUALITY,
+        targetWidth: normalizedOptions.targetWidth,
+        targetHeight: normalizedOptions.targetHeight,
+        resizeMode: normalizedOptions.resizeMode,
+        background: normalizedOptions.background,
+        signal: normalizedOptions.signal,
         afterDraw,
       });
-      const checklist = evaluateSizeChecklist(pngResult, options);
-      const note = !checklist.withinSizeRange
-        ? "PNG is lossless, so quality sliders cannot shrink bytes. Switch output format to JPG for strict KB limits."
-        : undefined;
-      return { result: pngResult, checklist, note };
+      return {
+        result: single,
+        checklist: evaluateSizeChecklist(single, normalizedOptions),
+      };
     }
 
-    let low = MIN_QUALITY;
-    let high = MAX_QUALITY;
+    let chosen = await encodeWithinBoundsForDimensions(
+      decoded,
+      normalizedOptions.targetWidth,
+      normalizedOptions.targetHeight,
+      normalizedOptions,
+      afterDraw,
+      onAttempt,
+    );
+    let checklist = evaluateSizeChecklist(chosen, normalizedOptions);
 
-    while (low <= high) {
-      if (options.signal?.aborted) throw new AppError("cancelled");
-      options.onProgress?.(++attempts);
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-      const quality = Math.floor((low + high) / 2);
-      const candidate = await renderDecodedImage(decoded, {
-        outputFormat: options.outputFormat,
-        quality,
-        targetWidth: options.targetWidth,
-        targetHeight: options.targetHeight,
-        resizeMode: options.resizeMode,
-        background: "#ffffff",
-        signal: options.signal,
-        afterDraw,
-      });
-
-      if (!smallestResult || candidate.byteLength < smallestResult.byteLength) {
-        smallestResult = candidate;
-      }
-      if (!highestQualityResult || (candidate.quality ?? 0) > (highestQualityResult.quality ?? 0)) {
-        highestQualityResult = candidate;
-      }
-
-      const capOk = options.maxBytes <= 0 || candidate.byteLength <= options.maxBytes;
-      if (capOk) {
-        if (!bestInRange || candidate.byteLength > bestInRange.byteLength) {
-          bestInRange = candidate;
+    if (
+      checklist.belowMinBytes &&
+      normalizedOptions.exactDimensionsRequired === false &&
+      normalizedOptions.allowUpscaleForMinBytes
+    ) {
+      for (const factor of [1.25, 1.5, 1.85, 2.25, 2.8, 3.5]) {
+        const upWidth = Math.round(normalizedOptions.targetWidth * factor);
+        const upHeight = Math.round(normalizedOptions.targetHeight * factor);
+        if (
+          upWidth > MAX_IMAGE_DIMENSION ||
+          upHeight > MAX_IMAGE_DIMENSION ||
+          upWidth * upHeight > MAX_IMAGE_PIXELS
+        ) {
+          break;
         }
-        low = quality + 1;
-      } else {
-        high = quality - 1;
+        const candidate = await encodeWithinBoundsForDimensions(
+          decoded,
+          upWidth,
+          upHeight,
+          normalizedOptions,
+          afterDraw,
+          onAttempt,
+        );
+        const candidateChecklist = evaluateSizeChecklist(candidate, normalizedOptions);
+        if (candidateChecklist.withinSizeRange) {
+          chosen = candidate;
+          checklist = candidateChecklist;
+          return {
+            result: chosen,
+            checklist,
+            note: `Exact dimensions were marked optional and upscaling was explicitly allowed: scaled proportionally from ${normalizedOptions.targetWidth} × ${normalizedOptions.targetHeight} to ${chosen.width} × ${chosen.height} to satisfy your minimum byte requirement.`,
+          };
+        }
+        if (!candidateChecklist.aboveMaxBytes && candidate.byteLength > chosen.byteLength) {
+          chosen = candidate;
+          checklist = candidateChecklist;
+        }
       }
     }
 
-    const chosen = bestInRange ?? smallestResult!;
-    const checklist = evaluateSizeChecklist(chosen, options);
     let note: string | undefined;
-
     if (checklist.aboveMaxBytes) {
       note =
-        `Even at minimum quality (${MIN_QUALITY}), ${options.targetWidth} × ${options.targetHeight} ` +
-        `encoded to ${chosen.byteLength.toLocaleString()} bytes on this browser. Reduce pixel dimensions ` +
-        `if permitted, remove noisy backgrounds, or try a Chromium-based browser for tighter JPEG compression.`;
+        normalizedOptions.outputFormat === "png"
+          ? `Lossless PNG at ${normalizedOptions.targetWidth} × ${normalizedOptions.targetHeight} encoded to ${chosen.byteLength.toLocaleString()} bytes, exceeding your ${normalizedOptions.maxBytes.toLocaleString()}-byte limit. Switch output format to JPG or WebP, or reduce target dimensions.`
+          : `Even at minimum quality (${MIN_QUALITY}%), ${normalizedOptions.targetWidth} × ${normalizedOptions.targetHeight} encoded to ${chosen.byteLength.toLocaleString()} bytes on this browser, exceeding your ${normalizedOptions.maxBytes.toLocaleString()}-byte limit. Reduce dimensions if allowed, or raise the maximum limit.`;
     } else if (checklist.belowMinBytes) {
-      note =
-        `At maximum quality (${MAX_QUALITY}), this image encoded to ${chosen.byteLength.toLocaleString()} bytes, ` +
-        `below your minimum target. Avoid artificial byte padding; scan at higher detail or use larger pixel dimensions within portal bounds.`;
+      note = buildBelowMinNote(normalizedOptions, chosen.byteLength);
     }
 
     return { result: chosen, checklist, note };

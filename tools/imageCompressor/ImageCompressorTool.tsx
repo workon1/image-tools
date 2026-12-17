@@ -23,7 +23,8 @@ import { compressToMaxBytes, targetBytesFromPercent } from "@/lib/imageCompressi
 import type { RenderResult } from "@/lib/imageRender";
 import { logError } from "@/lib/logger";
 
-const OUTPUTS: ImageFormat[] = ["jpeg", "webp"];
+const LOSSY_OUTPUTS: ImageFormat[] = ["jpeg", "webp"];
+const PNG_OUTPUTS: ImageFormat[] = ["png", "webp", "jpeg"];
 
 export function ImageCompressorTool({
   toolId = "image-compressor",
@@ -36,10 +37,14 @@ export function ImageCompressorTool({
   const { activeImage, beginTask } = selection;
   const originalUrl = useObjectUrl(activeImage?.file ?? null);
   const imageKey = activeImage?.id ?? "none";
+  const isPngSource = activeImage?.format === "png" || lockedInput === "png";
+  const availableOutputs = isPngSource ? PNG_OUTPUTS : LOSSY_OUTPUTS;
+  const defaultOutputFormat: ImageFormat = activeImage?.format ?? lockedInput ?? "jpeg";
   const [outputFormat, setOutputFormat] = useKeyedState<ImageFormat>(
     imageKey,
-    activeImage?.format === "png" ? "jpeg" : (activeImage?.format ?? "jpeg"),
+    defaultOutputFormat,
   );
+  const [background, setBackground] = useKeyedState<string>(imageKey, "#ffffff");
   const [targetPercent, setTargetPercent] = useState(DEFAULT_TARGET_PERCENT);
   const [working, setWorking] = useState(false);
   const [result, setResult] = useKeyedState<RenderResult | null>(imageKey, null);
@@ -58,6 +63,7 @@ export function ImageCompressorTool({
       const next = await compressToMaxBytes(activeImage.file, {
         maxBytes: targetBytes,
         outputFormat,
+        background,
         width: activeImage.width,
         height: activeImage.height,
         sourceFormat: activeImage.format,
@@ -112,7 +118,7 @@ export function ImageCompressorTool({
               height={activeImage.height}
             />
             <FormatSelector
-              formats={OUTPUTS}
+              formats={availableOutputs}
               value={outputFormat}
               onChange={(format) => {
                 setOutputFormat(format);
@@ -121,6 +127,38 @@ export function ImageCompressorTool({
               disabled={working}
               legend="Output format"
             />
+            {activeImage.format === "png" && outputFormat === "png" ? (
+              <p className="rounded-xl bg-paper px-4 py-3 text-sm text-muted">
+                PNG output preserves lossless encoding and transparency. Because PNG does not have a
+                lossy quality slider, meeting a smaller byte target scales pixel dimensions when
+                needed. Choose WebP or JPG above only if you explicitly want lossy compression.
+              </p>
+            ) : null}
+            {activeImage.format !== outputFormat ? (
+              <div className="space-y-3 rounded-xl border border-line bg-paper p-4 text-sm text-muted">
+                <p>
+                  {outputFormat === "jpeg"
+                    ? `Converting ${activeImage.format.toUpperCase()} to JPG uses lossy encoding and removes transparency. Transparent areas are filled with the background color below (white by default).`
+                    : `Converting ${activeImage.format.toUpperCase()} to ${outputFormat.toUpperCase()} switches the output container and uses lossy encoding while preserving transparency.`}
+                </p>
+                {outputFormat === "jpeg" ? (
+                  <label className="flex flex-wrap items-center gap-3 text-ink">
+                    JPG background for transparent areas
+                    <input
+                      type="color"
+                      value={background}
+                      disabled={working}
+                      onChange={(event) => {
+                        setBackground(event.target.value);
+                        setResult(null);
+                      }}
+                      className="h-10 w-14 rounded border border-line"
+                    />
+                    <span className="text-xs text-muted">Default: #ffffff</span>
+                  </label>
+                ) : null}
+              </div>
+            ) : null}
             <QualitySlider
               value={targetPercent}
               onChange={(value) => {
@@ -136,14 +174,23 @@ export function ImageCompressorTool({
             />
             <ConversionProgress active={working} />
             {result ? (
-              <ResultSummary
-                originalBytes={activeImage.file.size}
-                convertedBytes={result.byteLength}
-                outputFormat={result.format}
-                width={result.width}
-                height={result.height}
-                targetBytes={targetBytes}
-              />
+              <>
+                <p className="text-sm text-muted">
+                  {result.unchanged
+                    ? "Original file already meets the target; returned without re-encoding."
+                    : result.width !== activeImage.width || result.height !== activeImage.height
+                      ? `Dimensions scaled from ${activeImage.width} × ${activeImage.height} to ${result.width} × ${result.height} to stay under the target.`
+                      : `Pixel dimensions preserved (${result.width} × ${result.height}).`}
+                </p>
+                <ResultSummary
+                  originalBytes={activeImage.file.size}
+                  convertedBytes={result.byteLength}
+                  outputFormat={result.format}
+                  width={result.width}
+                  height={result.height}
+                  targetBytes={targetBytes}
+                />
+              </>
             ) : null}
             <div className="tool-actions">
               {result ? (

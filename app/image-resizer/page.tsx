@@ -4,8 +4,9 @@ import { createPageMetadata } from "@/lib/seo";
 import { ImageResizerTool } from "@/tools/imageResizer/ImageResizerTool";
 
 export const metadata = createPageMetadata({
-  title: "Image Resizer",
-  description: "Resize JPG, PNG, and WebP images to exact pixel dimensions in your browser.",
+  title: "Image Resizer (Pixels, cm, in & KB)",
+  description:
+    "Resize JPG, PNG, and WebP images to exact pixels, cm, mm, or inches (with PPI math), choose Fit, Crop, or Stretch, and meet optional min/max KB targets in your browser.",
   path: "/image-resizer",
 });
 
@@ -13,24 +14,29 @@ export default function ImageResizerPage() {
   return (
     <ToolPage
       title="Image Resizer"
-      description="Change an image’s width and height without uploading it. Lock the aspect ratio to avoid stretching. Use a percent or a common preset when you do not need exact pixels."
+      description="Resize images in your browser to exact pixel dimensions or cm, mm, and inches calculated at your chosen PPI. Optionally set minimum and maximum KB limits with independent output validation—no server upload."
       path="/image-resizer"
       toolId="image-resizer"
       content={resizerContent}
       faq={[
         {
           question: "Does resizing upload my photo?",
-          answer: "No. The new size is calculated in your browser and never sent to a server.",
+          answer: "No. Decoding, resizing, and KB optimization run in your browser tab and never upload files to a server.",
         },
         {
-          question: "Can I enlarge a small image?",
+          question: "Does setting cm, mm, or inches embed PPI/DPI metadata in the file?",
           answer:
-            "Yes, but enlarging can’t add real detail. The result may look softer than the original.",
+            "No. Physical units multiply your chosen PPI into the exact output pixel width and height (for example 3.5 × 4.5 cm at 300 PPI = 413 × 531 px). Standard browser canvas export strips EXIF/JFIF pHYs resolution tags.",
         },
         {
-          question: "What do the presets do?",
+          question: "What is the difference between Fit & Pad, Crop, and Stretch?",
           answer:
-            "50% and 25% scale from the original size. 1080×1080, 1920×1080, and 1080×1920 set exact pixels for common social and HD frames.",
+            "Fit & Pad scales the whole photo inside the target frame with transparent (PNG/WebP) or solid color padding. Crop fills the entire target box from the center and trims overlapping edges. Stretch changes proportions to match width and height.",
+        },
+        {
+          question: "What if a minimum KB requirement cannot be reached?",
+          answer:
+            "The resizer first tries maximum supported encoder quality. It never pads random bytes or silently enlarges pixels. If exact pixel dimensions are optional, you can explicitly opt into proportional upscaling, or switch to lossless PNG.",
         },
       ]}
     >

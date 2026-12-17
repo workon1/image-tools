@@ -15,6 +15,30 @@ export function clampDimension(value: number): number {
   return Math.min(MAX_IMAGE_DIMENSION, Math.max(MIN_OUTPUT_DIMENSION, Math.round(value)));
 }
 
+export type DimensionUnit = "px" | "cm" | "mm" | "in";
+
+export function clampPpi(value: number): number {
+  if (!Number.isFinite(value)) return 300;
+  return Math.min(1200, Math.max(1, Math.round(value)));
+}
+
+export function unitToPixels(value: number, unit: DimensionUnit, ppi: number): number {
+  if (!Number.isFinite(value) || value <= 0) return MIN_OUTPUT_DIMENSION;
+  const safePpi = clampPpi(ppi);
+  if (unit === "px") return clampDimension(value);
+  if (unit === "in") return clampDimension(value * safePpi);
+  if (unit === "cm") return clampDimension((value / 2.54) * safePpi);
+  return clampDimension((value / 25.4) * safePpi);
+}
+
+export function pixelsToUnit(pixels: number, unit: DimensionUnit, ppi: number): number {
+  const safePpi = clampPpi(ppi);
+  if (unit === "px") return Math.round(pixels);
+  if (unit === "in") return Number((pixels / safePpi).toFixed(2));
+  if (unit === "cm") return Number(((pixels / safePpi) * 2.54).toFixed(2));
+  return Number(((pixels / safePpi) * 25.4).toFixed(1));
+}
+
 export function scaledByPercent(
   width: number,
   height: number,

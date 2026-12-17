@@ -48,7 +48,8 @@ export const tools: ToolDefinition[] = [
     id: "image-resizer",
     href: "/image-resizer",
     name: "Image Resizer",
-    description: "Resize images to exact pixel dimensions without uploading them.",
+    description:
+      "Resize JPG, PNG, and WebP to exact pixels, cm, mm, or inches with optional min/max KB bounds and verified output.",
     status: "available",
     group: "edit",
   },
@@ -94,7 +95,8 @@ export const tools: ToolDefinition[] = [
     id: "compress-png",
     href: "/compress-png",
     name: "Compress PNG",
-    description: "Shrink PNG images by writing a smaller JPG or WebP in your browser.",
+    description:
+      "Compress PNG files while preserving PNG and transparency by default, or explicitly switch to JPG or WebP.",
     status: "available",
     group: "compress",
     parentId: "image-compressor",

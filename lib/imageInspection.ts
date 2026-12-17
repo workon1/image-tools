@@ -1,5 +1,7 @@
 import { AppError } from "@/lib/errors";
+import { type ImageFormat } from "@/lib/formatUtils";
 import { assertImageDimensions } from "@/lib/imageDimensions";
+import { detectBlobFormat } from "@/lib/imageValidation";
 import { logError } from "@/lib/logger";
 
 export type DecodedImage = {
@@ -41,7 +43,7 @@ function waitForImage(image: HTMLImageElement, objectUrl: string): Promise<void>
   });
 }
 
-async function decodeWithElement(file: File): Promise<DecodedImage> {
+async function decodeWithElement(file: Blob): Promise<DecodedImage> {
   const objectUrl = URL.createObjectURL(file);
   const image = new Image();
   image.decoding = "async";
@@ -81,7 +83,7 @@ async function decodeWithElement(file: File): Promise<DecodedImage> {
   };
 }
 
-export async function decodeImage(file: File, signal?: AbortSignal): Promise<DecodedImage> {
+export async function decodeImage(file: Blob, signal?: AbortSignal): Promise<DecodedImage> {
   if (signal?.aborted) {
     throw new AppError("cancelled");
   }
@@ -129,4 +131,52 @@ export async function inspectImageFile(file: File): Promise<{ width: number; hei
   const { width, height } = decoded;
   decoded.close();
   return { width, height };
+}
+
+export type EncodedOutputInspection = {
+  format: ImageFormat | null;
+  width: number;
+  height: number;
+  byteLength: number;
+  hasTransparency: boolean;
+};
+
+/**
+ * Independently verifies signature bytes, decoded dimensions, and alpha pixels
+ * on a generated output Blob without trusting requested export options.
+ */
+export async function inspectEncodedBlob(blob: Blob): Promise<EncodedOutputInspection> {
+  const format = await detectBlobFormat(blob).catch(() => null);
+  const decoded = await decodeImage(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = decoded.width;
+  canvas.height = decoded.height;
+  let hasTransparency = false;
+
+  try {
+    if (format !== "jpeg") {
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (context) {
+        decoded.draw(context, 0, 0);
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] < 255) {
+            hasTransparency = true;
+            break;
+          }
+        }
+      }
+    }
+    return {
+      format,
+      width: decoded.width,
+      height: decoded.height,
+      byteLength: blob.size,
+      hasTransparency,
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    decoded.close();
+  }
 }

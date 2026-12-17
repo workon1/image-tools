@@ -59,6 +59,7 @@ describe("signature cleanup and validation checklist", () => {
       belowMinBytes: false,
       aboveMaxBytes: false,
       metadataStripped: true,
+      upscaled: false,
     });
 
     expect(
