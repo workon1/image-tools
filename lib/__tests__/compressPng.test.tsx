@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ResultSummary } from "@/components/ResultSummary";
 import { ImageCompressorTool } from "@/tools/imageCompressor/ImageCompressorTool";
 import * as compression from "@/lib/imageCompression";
 
@@ -38,7 +39,7 @@ describe("Compress PNG defaults and explicit lossy conversion disclosures", () =
       expect(pngRadio.checked).toBe(true);
     });
 
-    expect(screen.getByText(/PNG output preserves lossless encoding and transparency/i)).toBeTruthy();
+    expect(screen.getByText(/PNG output preserves transparency/i)).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button", { name: /Compress Image/i }));
 
@@ -51,6 +52,21 @@ describe("Compress PNG defaults and explicit lossy conversion disclosures", () =
         }),
       );
     });
+    expect(screen.getByText(/spatial resolution reduced; not pixel-identical/i)).toBeTruthy();
+  });
+
+  it("explicitly warns when encoded output is larger than the original file", () => {
+    render(
+      <ResultSummary
+        originalBytes={10_000}
+        convertedBytes={14_500}
+        outputFormat="png"
+        width={800}
+        height={600}
+        targetBytes={9_000}
+      />,
+    );
+    expect(screen.getByText(/Larger than original — output grew by 45%/i)).toBeTruthy();
   });
 
   it("requires explicit selection and shows transparency/lossy warnings when switching PNG to JPG", async () => {

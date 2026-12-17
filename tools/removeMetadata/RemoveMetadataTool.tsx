@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConversionProgress } from "@/components/ConversionProgress";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -17,6 +17,7 @@ import { buildOutputFilename } from "@/lib/fileUtils";
 import { formatToExtension } from "@/lib/formatUtils";
 import { renderImage, type RenderResult } from "@/lib/imageRender";
 import { logError } from "@/lib/logger";
+import { inspectImageMetadata, type MetadataReport } from "@/lib/metadataInspector";
 
 export function RemoveMetadataTool() {
   const selection = useImageSelection({ toolId: "remove-image-metadata" });
@@ -25,12 +26,28 @@ export function RemoveMetadataTool() {
   const imageKey = activeImage?.id ?? "none";
   const [working, setWorking] = useState(false);
   const [result, setResult] = useKeyedState<RenderResult | null>(imageKey, null);
+  const [beforeMeta, setBeforeMeta] = useKeyedState<MetadataReport | null>(imageKey, null);
+  const [afterMeta, setAfterMeta] = useKeyedState<MetadataReport | null>(imageKey, null);
   const resultUrl = useObjectUrl(result?.blob ?? null);
+
+  useEffect(() => {
+    if (!activeImage) return;
+    let cancelled = false;
+    inspectImageMetadata(activeImage.file)
+      .then((report) => {
+        if (!cancelled) setBeforeMeta(report);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [activeImage, setBeforeMeta]);
 
   async function run() {
     if (!activeImage || working) return;
     const controller = beginTask();
     setWorking(true);
+    setAfterMeta(null);
     selection.setErrors([]);
     track("conversion_started", {
       tool: "remove-image-metadata",
@@ -42,7 +59,9 @@ export function RemoveMetadataTool() {
         quality: 92,
         signal: controller.signal,
       });
+      const verifiedMeta = await inspectImageMetadata(next.blob);
       setResult(next);
+      setAfterMeta(verifiedMeta);
       track("conversion_completed", {
         tool: "remove-image-metadata",
         output_format: activeImage.format,
@@ -97,6 +116,37 @@ export function RemoveMetadataTool() {
               width={activeImage.width}
               height={activeImage.height}
             />
+            {beforeMeta ? (
+              <div className="grid gap-4 rounded-2xl border border-line bg-paper/70 p-4 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="font-semibold text-ink">Before cleaning (detected headers)</p>
+                  {beforeMeta.findings.length === 0 ? (
+                    <p className="mt-1 text-muted">No EXIF, GPS, IPTC, XMP, or text segments found.</p>
+                  ) : (
+                    <ul className="mt-2 space-y-1 text-xs text-muted">
+                      {beforeMeta.findings.slice(0, 8).map((item, idx) => (
+                        <li key={`${item.key}-${idx}`}>
+                          <strong className="text-ink">{item.key}:</strong> {item.value}
+                        </li>
+                      ))}
+                      {beforeMeta.findings.length > 8 ? (
+                        <li>+{beforeMeta.findings.length - 8} more metadata entries</li>
+                      ) : null}
+                    </ul>
+                  )}
+                </div>
+                {afterMeta ? (
+                  <div>
+                    <p className="font-semibold text-success">After cleaning (verified download)</p>
+                    <p className="mt-1 text-xs text-muted">
+                      {!afterMeta.hasCameraOrExifData && !afterMeta.hasLocationData && !afterMeta.hasTextOrXmp
+                        ? "Verified: 0 EXIF, GPS, IPTC, XMP, or text chunks remain in the output."
+                        : `Remaining non-camera container headers: ${afterMeta.segments.join(", ")}`}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <ConversionProgress active={working} />
             <div className="tool-actions">
               {result ? (

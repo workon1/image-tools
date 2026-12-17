@@ -133,9 +133,12 @@ export function ImageCompressorTool({
             />
             {activeImage.format === "png" && outputFormat === "png" ? (
               <p className="rounded-xl bg-paper px-4 py-3 text-sm text-muted">
-                PNG output preserves lossless encoding and transparency. Because PNG does not have a
-                lossy quality slider, meeting a smaller byte target scales pixel dimensions when
-                needed. Choose WebP or JPG above only if you explicitly want lossy compression.
+                PNG output preserves transparency and avoids lossy JPEG blocking artifacts, but
+                browser Canvas does not run OptiPNG/palette quantization. Reaching a smaller byte
+                target while keeping .png automatically scales pixel dimensions down (reducing
+                resolution), and re-encoding an already compact PNG at full size can make the file
+                larger. Choose WebP (keeps transparency) or JPG (removes transparency) above if you
+                want smaller bytes at full dimensions.
               </p>
             ) : null}
             {activeImage.format !== outputFormat ? (
@@ -181,10 +184,10 @@ export function ImageCompressorTool({
               <>
                 <p className="text-sm text-muted">
                   {result.unchanged
-                    ? "Original file already meets the target; returned without re-encoding."
+                    ? "Original file already meets the target; returned unchanged without re-encoding (original pixels and metadata kept)."
                     : result.width !== activeImage.width || result.height !== activeImage.height
-                      ? `Dimensions scaled from ${activeImage.width} × ${activeImage.height} to ${result.width} × ${result.height} to stay under the target.`
-                      : `Pixel dimensions preserved (${result.width} × ${result.height}).`}
+                      ? `Dimensions scaled from ${activeImage.width} × ${activeImage.height} to ${result.width} × ${result.height} to stay under the target (spatial resolution reduced; not pixel-identical to original).`
+                      : `Output resolution matches original (${result.width} × ${result.height}); PNG/canvas redraw re-encodes pixel buffers without JPEG blocking.`}
                 </p>
                 <ResultSummary
                   originalBytes={activeImage.file.size}

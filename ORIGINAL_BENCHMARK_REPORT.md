@@ -65,6 +65,7 @@ Testing binary search (`quality = 10..95`) at **locked pixel dimensions** (`20,0
 
 ## 3. Product Design Implications
 
-1. **No tool can guarantee arbitrary `width × height` + tiny KB target combinations on all browsers:** Fixed-dimension forms (Workstream B Studio) must search `quality` without silent resizing, and report clearly when a browser encoder's Q10 floor exceeds the byte limit.
+1. **No tool can guarantee arbitrary `width × height` + tiny KB target combinations on all browsers:** Fixed-dimension forms (Workstream B Studio and Exact-Size Resizer) must search `quality` without silent resizing, and distinguish mathematically/structurally incompatible combinations (e.g. fixed-dim PNG with no quality knob vs strict KB brackets) from browser encoder limits (`Q10` floor or `Q100` ceiling).
 2. **Adaptive target compression (`compress-to-100kb`) trades pixels when needed:** Users targeting strict 20–100 KB caps on high-detail photos in Safari/WebKit may see dimension shrinkage sooner than Chrome users.
 3. **Always reject silent WebP→PNG Canvas fallbacks:** Explicitly blocking unsupported `canvas.toBlob` formats prevents broken uploads disguised with `.webp` extensions.
+4. **PNG Compression Effectiveness Addendum (2026-12-17 Run B Check):** Browser `canvas.toBlob("image/png")` outputs lossless 32-bit RGBA PNG without palette quantization or OptiPNG entropy optimization. Re-encoding a compact `256 × 256` 8-bit palette checkerboard PNG (`412 B`) in Chrome Canvas grew it to `3,190 B` at full resolution (`+674%`), and `/compress-png` (`90%` -> `371 B` target) accurately reported `"We couldn’t get this image under 371 B"` instead of returning an oversized file. Keeping `.png` under a smaller byte cap relies strictly on downscaling pixel dimensions.

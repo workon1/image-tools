@@ -2,6 +2,25 @@
 
 **Important Notice:** Zero automated outreach messages, link purchases, spam posts, or manufactured reviews are permitted. Referral traffic and earned links are treated strictly as experiments requiring human review and permissioned outreach before sending.
 
+## Run B Qualification Audit (2026-12-17)
+
+Every existing prospect URL below was re-checked live via HTTP fetch on `2026-12-17` (zero messages sent; zero new prospects added):
+
+| # | Prospect | HTTP Status | Qualification Decision | Rationale |
+| --- | --- | --- | --- | --- |
+| 1 | Purdue Card Services | `200` | **Qualified (Manual Review)** | Directly helps students with `.heic` iPhone portrait formatting (`purdue.edu` public page). |
+| 2 | Louisville Cardinal Card | `200` | **Qualified (Manual Review)** | Direct email `cardinalcard@louisville.edu` observed in HTML; zero-upload ID prep fits closely. |
+| 3 | UW–Green Bay ID Services | `200` | **Qualified (Manual Review)** | Direct email `universityid@uwgb.edu` observed in HTML; relevant to student upload help. |
+| 4 | SMU MyID Photo Services | `200` | **Qualified (Manual Review)** | Direct email `idcard@smu.edu` observed in HTML; clear privacy/KB fit. |
+| 5 | USM Student ID Upload | `200` | **Qualified (Manual Review)** | Public ID card instructions page (`usm.edu`); fits troubleshooting guide. |
+| 6 | UMBC Campus Card Upload | `200` | **Qualified (Manual Review)** | Public upload instructions page (`campuscard.umbc.edu`). |
+| 7 | `pluja/awesome-privacy` | `200` | **DISQUALIFIED** | `misc/Contributing.md` (`200`) strictly requires public buildable open-source / source-available repo + established longevity; ImageReshaper source repo is private. |
+| 8 | `anondotli/awesome-privacy-tools` | `200` | **Deferred (Open-Source Check)** | List prioritizes open-source tools (`LICENSE`/CONTRIBUTING); do not submit PR while source repo is private. |
+| 9 | DEV Community EXIF/GPS post | `200` | **Hold (Low Priority)** | Public article is relevant, but owner must verify domain maturity and avoid uninvited promotional comments. |
+| 10 | CSS-Tricks (Geoff Graham) | `200` | **Deferred (Post-Traction)** | Cold editorial pitch (`geoff@css-tricks.com` verified) should wait until benchmark methodology earns organic citations/stability. |
+| 11 | Smashing Magazine | `200` | **Deferred (Post-Traction)** | Senior web-perf editorial pitch premature before organic maturity. |
+| 12 | Digital Photography School | `200` | **Deferred (Post-Traction)** | High editorial bar; wait until `/image-dimensions-calculator` & print guides have Search Console traction. |
+
 ---
 
 ## Part 1 — Qualified Outreach Prospects (Workstream D)

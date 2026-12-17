@@ -21,7 +21,7 @@ import {
 } from "@/lib/applicationPresets";
 import {
   clampKbToBytes,
-  processApplicationAsset,
+  processAndVerifyApplicationAsset,
   type StudioProcessResult,
 } from "@/lib/applicationStudio";
 import { getErrorCode, getUserErrorMessage } from "@/lib/errors";
@@ -120,7 +120,7 @@ export function ApplicationStudioTool() {
     track("conversion_started", { tool: "application-photo-studio", output_format: outputFormat });
 
     try {
-      const next = await processApplicationAsset(activeImage.file, {
+      const next = await processAndVerifyApplicationAsset(activeImage.file, {
         documentKind,
         outputFormat,
         targetWidth: width,
@@ -375,23 +375,33 @@ export function ApplicationStudioTool() {
 
             {studioResult ? (
               <div className="space-y-4">
-                <ResultSummary
-                  originalBytes={activeImage.file.size}
-                  convertedBytes={studioResult.result.byteLength}
-                  width={studioResult.result.width}
-                  height={studioResult.result.height}
-                  outputFormat={studioResult.result.format}
-                  targetBytes={clampKbToBytes(maxKb) || undefined}
-                />
-
-                {studioResult.note ? (
-                  <p
+                {studioResult.failureCategory !== "none" ? (
+                  <div
                     role="status"
-                    className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+                    className="rounded-2xl border border-amber-600/40 bg-amber-500/10 p-4 text-sm text-ink"
                   >
-                    {studioResult.note}
-                  </p>
-                ) : null}
+                    <p className="font-semibold text-amber-800 dark:text-amber-300">
+                      FAIL — Output did not satisfy every portal requirement (
+                      {studioResult.failureCategory === "mathematically_impossible"
+                        ? "Mathematical / Format constraint"
+                        : "Browser encoder / search limit"}
+                      ).
+                    </p>
+                    {studioResult.failureSummary ? (
+                      <p className="mt-1">{studioResult.failureSummary}</p>
+                    ) : null}
+                    {studioResult.note ? <p className="mt-1 text-muted">{studioResult.note}</p> : null}
+                  </div>
+                ) : (
+                  <ResultSummary
+                    originalBytes={activeImage.file.size}
+                    convertedBytes={studioResult.result.byteLength}
+                    outputFormat={studioResult.result.format}
+                    width={studioResult.result.width}
+                    height={studioResult.result.height}
+                    targetBytes={clampKbToBytes(maxKb) || undefined}
+                  />
+                )}
 
                 <div className="rounded-2xl border border-line bg-paper p-4 sm:p-5">
                   <h3 className="text-base font-semibold text-ink">Validation checklist</h3>

@@ -1,8 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { processApplicationAsset } from "@/lib/applicationStudio";
+import {
+  classifyTargetFailure,
+  processAndVerifyApplicationAsset,
+  processApplicationAsset,
+} from "@/lib/applicationStudio";
 import * as inspection from "@/lib/imageInspection";
 import * as render from "@/lib/imageRender";
-import { clampPpi, pixelsToUnit, unitToPixels } from "@/lib/resizeUtils";
+import {
+  calculateMegapixels,
+  calculateRawRgbaBytes,
+  clampPpi,
+  pixelsToUnit,
+  simplifyAspectRatio,
+  unitToPixels,
+} from "@/lib/resizeUtils";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -97,5 +108,79 @@ describe("exact-size resizer minimum-KB & upscaling governance", () => {
     expect(outcome.result.byteLength).toBeLessThanOrEqual(40_000);
     expect(outcome.checklist.withinSizeRange).toBe(true);
     expect(outcome.checklist.upscaled).toBe(true);
+  });
+
+  it("distinguishes mathematically impossible rules from browser encoder limits and runs shared verification", async () => {
+    expect(simplifyAspectRatio(1920, 1080)).toEqual({ label: "16:9", decimal: "1.778:1" });
+    expect(calculateMegapixels(1200, 800)).toBe(0.96);
+    expect(calculateRawRgbaBytes(100, 100)).toBe(40_000);
+
+    // Fixed-dim PNG outside byte bracket -> mathematically_impossible (no quality dial on PNG)
+    const pngImpossible = classifyTargetFailure(
+      {
+        formatMatches: true,
+        dimensionsMatch: true,
+        withinSizeRange: false,
+        belowMinBytes: false,
+        aboveMaxBytes: true,
+        metadataStripped: true,
+        upscaled: false,
+      },
+      {
+        outputFormat: "png",
+        targetWidth: 800,
+        targetHeight: 600,
+        minBytes: 0,
+        maxBytes: 50_000,
+        exactDimensionsRequired: true,
+      },
+      450_000,
+    );
+    expect(pngImpossible.failureCategory).toBe("mathematically_impossible");
+
+    // JPEG Q10 floor > maxBytes -> encoder_or_search_limit
+    const jpgEncoderFloor = classifyTargetFailure(
+      {
+        formatMatches: true,
+        dimensionsMatch: true,
+        withinSizeRange: false,
+        belowMinBytes: false,
+        aboveMaxBytes: true,
+        metadataStripped: true,
+        upscaled: false,
+      },
+      {
+        outputFormat: "jpeg",
+        targetWidth: 1200,
+        targetHeight: 800,
+        minBytes: 0,
+        maxBytes: 100_000,
+        exactDimensionsRequired: true,
+      },
+      171_176,
+    );
+    expect(jpgEncoderFloor.failureCategory).toBe("encoder_or_search_limit");
+
+    // Shared pipeline verifies encoded output via inspectEncodedBlob
+    mockTinyRenderPipeline();
+    vi.spyOn(inspection, "inspectEncodedBlob").mockResolvedValue({
+      format: "jpeg",
+      width: 200,
+      height: 200,
+      byteLength: 15_000,
+      hasTransparency: false,
+    });
+    const verified = await processAndVerifyApplicationAsset(source, {
+      documentKind: "photograph",
+      outputFormat: "jpeg",
+      targetWidth: 200,
+      targetHeight: 200,
+      resizeMode: "crop",
+      minBytes: 20_000,
+      maxBytes: 50_000,
+      exactDimensionsRequired: true,
+    });
+    expect(verified.failureCategory).toBe("encoder_or_search_limit");
+    expect(verified.inspection?.byteLength).toBe(15_000);
   });
 });

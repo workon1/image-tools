@@ -301,37 +301,37 @@ export const guideContent: Record<string, ContentSection[]> = {
       ],
     },
     {
-      heading: "Verified official requirements (checked 16 December 2026)",
+      heading: "Verified official requirements (source review 17 December 2026)",
       paragraphs: [
-        "The summary below reflects official government source rules verified on 2026-12-16 (pending final owner review in preview prior to publication). Always verify your current form instructions directly with the issuing authority; Image Reshaper is unaffiliated with any government agency and cannot guarantee portal acceptance.",
+        "The summary below reflects official UK, India CGI, and Canada source pages re-checked directly on 2026-12-17 (pending owner review prior to production merge; note that travel.state.gov returned an automated Cloudflare challenge during server verification and requires owner browser spot-check). Always verify your current form instructions directly with the issuing authority; Image Reshaper is unaffiliated with any government agency and cannot guarantee portal acceptance.",
       ],
       table: {
-        caption: "Official passport and visa photo specifications verified 2026-12-16",
+        caption: "Official passport and visa photo specifications reviewed 2026-12-16 / 2026-12-17",
         columns: ["Authority / Document", "Physical / Pixel Spec", "File Size & Format", "Key Portal Rules & Limitations"],
         rows: [
           [
-            "US Dept. of State — Paper / Visa (DS-160)",
+            "US Dept. of State — Paper / Visa (DS-160) (checked 2026-12-16; manual check pending)",
             "2 × 2 in (51 × 51 mm); Digital 600 × 600 to 1200 × 1200 px (1:1)",
             "JPEG (sRGB), <= 240 KB (Online Passport Renewal allows 54 KB–10 MB)",
             "Head 50%–69% of height; plain white/off-white background; zero digital enhancements, filters, or retouching (travel.state.gov).",
           ],
           [
-            "UK HM Passport Office — Digital Apply",
+            "UK HM Passport Office — Digital Apply (re-verified 2026-12-17)",
             "Printed equivalent 35 × 45 mm; Digital min 600 × 750 px",
             "JPG / JPEG, 50 KB to 10 MB",
             "Unaltered by computer software; plain light-grey or cream background; do NOT self-crop phone uploads (gov.uk/photos-for-passports).",
           ],
           [
-            "India / ICAO Digital Passport",
-            "Printed 35 × 45 mm; Digital ICAO 630 × 810 px",
-            "Colour JPEG (portal KB limits vary by notice)",
+            "India / ICAO Digital Passport (re-verified 2026-12-17)",
+            "Digital ICAO 630 × 810 px (printed specs vary by visa/passport notice)",
+            "Colour JPEG (check specific application KB cap)",
             "Face covers 80%–85% (head and top of shoulders); white background; unaltered by software (cgiauckland.gov.in).",
           ],
           [
-            "Canada IRCC — Online Passport Renewal / PR",
-            "Online Renewal: 1200 × 1800 to 3000 × 4500 px (3:2); PR Portal: 715 × 1000 to 2000 × 2800 px",
-            "JPEG, 200 KB–5 MB (Renewal) / <= 4 MB (PR)",
-            "Chin-to-crown 45%–50% on online renewal; neutral expression; printed and digital Canadian specs differ (canada.ca).",
+            "Canada IRCC — Passport Renewal (re-verified 2026-12-17)",
+            "Paper/Mail: 50 × 70 mm (face 31–36 mm); Online Renewal: 1200 × 1800 to 3000 × 4500 px (3:2 portrait)",
+            "Online Renewal: JPG/JPEG, 200 KB–5 MB",
+            "Online renewal digital photos must be taken in person by a commercial photographer (studio name, address, and date required; no home scans) (canada.ca).",
           ],
           [
             "Schengen / VFS Standard Print",

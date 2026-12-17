@@ -14,15 +14,15 @@ export default function CompressPngPage() {
   return (
     <ToolPage
       title="Compress PNG Images Online"
-      description="Preserves lossless PNG and transparency by default, scaling pixel dimensions when needed to reach a smaller byte target. Switch explicitly to WebP or JPG only if you choose lossy encoding."
+      description="Keeps .png format and transparency by default, reducing pixel dimensions when needed to hit a smaller byte target (browser Canvas does not run palette/OptiPNG optimization). Explicitly switch to WebP or JPG only if you choose lossy encoding at full resolution."
       path="/compress-png"
       toolId="compress-png"
       content={compressPageContent["compress-png"]}
       faq={[
         {
-          question: "Does this keep my file as a PNG?",
+          question: "Does keeping PNG preserve every original pixel?",
           answer:
-            "Yes. PNG is selected by default so your output keeps lossless pixels, transparency, and a .png extension unless you explicitly switch the output format to WebP or JPG.",
+            "PNG encoding introduces no lossy JPEG compression artifacts and preserves alpha transparency. However, if reaching your target percentage requires scaling dimensions smaller than the original image, spatial pixel count is reduced—it is not identical to running offline lossless optimizers like OptiPNG or pngquant.",
         },
         {
           question: "What happens if I switch to JPG or WebP?",

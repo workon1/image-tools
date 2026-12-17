@@ -39,6 +39,35 @@ export function pixelsToUnit(pixels: number, unit: DimensionUnit, ppi: number): 
   return Number(((pixels / safePpi) * 25.4).toFixed(1));
 }
 
+function gcd(a: number, b: number): number {
+  let x = Math.abs(Math.round(a));
+  let y = Math.abs(Math.round(b));
+  while (y !== 0) {
+    const t = y;
+    y = x % y;
+    x = t;
+  }
+  return x || 1;
+}
+
+export function simplifyAspectRatio(width: number, height: number): { label: string; decimal: string } {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const divisor = gcd(w, h);
+  return {
+    label: `${w / divisor}:${h / divisor}`,
+    decimal: `${(w / h).toFixed(3)}:1`,
+  };
+}
+
+export function calculateMegapixels(width: number, height: number): number {
+  return Number(((Math.max(0, width) * Math.max(0, height)) / 1_000_000).toFixed(2));
+}
+
+export function calculateRawRgbaBytes(width: number, height: number): number {
+  return Math.max(0, Math.round(width)) * Math.max(0, Math.round(height)) * 4;
+}
+
 export function scaledByPercent(
   width: number,
   height: number,

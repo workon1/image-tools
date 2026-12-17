@@ -162,6 +162,24 @@ export const tools: ToolDefinition[] = [
     status: "available",
     group: "edit",
   },
+  {
+    id: "image-metadata-inspector",
+    href: "/image-metadata-inspector",
+    name: "Image Metadata Inspector",
+    description:
+      "Inspect EXIF camera tags, GPS coordinates, XMP, ICC profiles, and PPI chunks without uploading.",
+    status: "available",
+    group: "edit",
+  },
+  {
+    id: "image-dimensions-calculator",
+    href: "/image-dimensions-calculator",
+    name: "Dimensions & Print Calculator",
+    description:
+      "Convert pixels, cm, mm, and inches at custom PPI, check aspect ratios, and compute megapixels locally.",
+    status: "available",
+    group: "edit",
+  },
 ];
 
 export const toolGroups: { id: ToolDefinition["group"]; label: string }[] = [

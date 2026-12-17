@@ -16,15 +16,15 @@ import { useObjectUrl } from "@/hooks/useObjectUrl";
 import { track } from "@/lib/analytics";
 import {
   clampKbToBytes,
-  evaluateSizeChecklist,
-  processApplicationAsset,
+  processAndVerifyApplicationAsset,
+  type FailureCategory,
   type StudioChecklist,
 } from "@/lib/applicationStudio";
 import { MAX_IMAGE_DIMENSION, MIN_OUTPUT_DIMENSION } from "@/lib/constants";
 import { getErrorCode, getUserErrorMessage } from "@/lib/errors";
 import { buildOutputFilename, formatFileSize } from "@/lib/fileUtils";
 import { formatLabel, formatToExtension, IMAGE_FORMATS, type ImageFormat } from "@/lib/formatUtils";
-import { inspectEncodedBlob, type EncodedOutputInspection } from "@/lib/imageInspection";
+import type { EncodedOutputInspection } from "@/lib/imageInspection";
 import type { RenderResult } from "@/lib/imageRender";
 import { logError } from "@/lib/logger";
 import {
@@ -61,6 +61,8 @@ type ResizerOutputState = {
   requestedMinBytes: number;
   requestedMaxBytes: number;
   passed: boolean;
+  failureCategory: FailureCategory;
+  failureSummary?: string;
   note?: string;
 };
 
@@ -194,7 +196,7 @@ export function ImageResizerTool() {
     track("conversion_started", { tool: "image-resizer", output_format: outputFormat });
 
     try {
-      const processed = await processApplicationAsset(activeImage.file, {
+      const processed = await processAndVerifyApplicationAsset(activeImage.file, {
         documentKind: "generic",
         outputFormat,
         targetWidth: width,
@@ -212,26 +214,9 @@ export function ImageResizerTool() {
         onProgress: setAttempt,
       });
 
-      const inspection = await inspectEncodedBlob(processed.result.blob);
+      const inspection = processed.inspection!;
       const verifiedFormat = inspection.format ?? processed.result.format;
-      const verifiedChecklist = evaluateSizeChecklist(
-        {
-          format: verifiedFormat,
-          width: inspection.width,
-          height: inspection.height,
-          byteLength: inspection.byteLength,
-          unchanged: processed.result.unchanged,
-        },
-        {
-          outputFormat,
-          targetWidth: width,
-          targetHeight: height,
-          minBytes: parsedMinBytes,
-          maxBytes: parsedMaxBytes,
-          exactDimensionsRequired: showSizeLimits ? exactDimensionsRequired : true,
-        },
-      );
-
+      const verifiedChecklist = processed.checklist;
       const passed =
         verifiedChecklist.formatMatches &&
         verifiedChecklist.dimensionsMatch &&
@@ -247,6 +232,8 @@ export function ImageResizerTool() {
         requestedMinBytes: parsedMinBytes,
         requestedMaxBytes: parsedMaxBytes,
         passed,
+        failureCategory: processed.failureCategory,
+        failureSummary: processed.failureSummary,
         note: processed.note,
       });
       track("conversion_completed", { tool: "image-resizer", output_format: verifiedFormat });
@@ -669,6 +656,16 @@ export function ImageResizerTool() {
                     ? "PASS — Independently verified output meets all requested requirements."
                     : "FAIL — Output did not satisfy every requested requirement."}
                 </p>
+                {output.failureSummary ? (
+                  <p className="mt-2 text-sm font-medium text-ink">
+                    <span className="uppercase tracking-wide text-xs text-muted">
+                      {output.failureCategory === "mathematically_impossible"
+                        ? "Mathematical / Format constraint: "
+                        : "Encoder / Search limit: "}
+                    </span>
+                    {output.failureSummary}
+                  </p>
+                ) : null}
                 {output.note ? (
                   <p className="mt-2 text-sm leading-6 text-ink">{output.note}</p>
                 ) : null}

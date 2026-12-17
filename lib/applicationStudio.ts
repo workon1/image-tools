@@ -8,8 +8,15 @@ import {
 import { AppError } from "@/lib/errors";
 import type { ImageFormat } from "@/lib/formatUtils";
 import type { ApplicationDocumentKind } from "@/lib/applicationPresets";
-import { decodeImage, type DecodedImage } from "@/lib/imageInspection";
+import {
+  decodeImage,
+  inspectEncodedBlob,
+  type DecodedImage,
+  type EncodedOutputInspection,
+} from "@/lib/imageInspection";
 import { renderDecodedImage, type RenderResult } from "@/lib/imageRender";
+
+export type FailureCategory = "none" | "mathematically_impossible" | "encoder_or_search_limit";
 
 export type StudioOptions = {
   documentKind?: ApplicationDocumentKind | "generic";
@@ -41,8 +48,62 @@ export type StudioChecklist = {
 export type StudioProcessResult = {
   result: RenderResult;
   checklist: StudioChecklist;
+  inspection?: EncodedOutputInspection;
+  failureCategory: FailureCategory;
+  failureSummary?: string;
   note?: string;
 };
+
+export function classifyTargetFailure(
+  checklist: StudioChecklist,
+  options: Pick<
+    StudioOptions,
+    "outputFormat" | "targetWidth" | "targetHeight" | "minBytes" | "maxBytes" | "exactDimensionsRequired" | "allowUpscaleForMinBytes"
+  >,
+  actualBytes: number,
+): { failureCategory: FailureCategory; failureSummary?: string } {
+  if (!checklist.formatMatches || !checklist.dimensionsMatch) {
+    return {
+      failureCategory: "encoder_or_search_limit",
+      failureSummary: "Output format or dimensions differed from the requested specification.",
+    };
+  }
+  if (checklist.withinSizeRange) {
+    return { failureCategory: "none" };
+  }
+  if (options.outputFormat === "png" && options.exactDimensionsRequired !== false) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Mathematically / structurally incompatible with fixed-pixel PNG: lossless browser PNG ignores quality sliders and outputs one fixed byte count (${actualBytes.toLocaleString()} B) at ${options.targetWidth} × ${options.targetHeight} px.`,
+    };
+  }
+  if (checklist.aboveMaxBytes && options.maxBytes > 0 && options.maxBytes < 350) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Mathematically impossible container ceiling: ${options.maxBytes} bytes is below minimum valid image header overhead at ${options.targetWidth} × ${options.targetHeight} px.`,
+    };
+  }
+  if (
+    checklist.belowMinBytes &&
+    options.exactDimensionsRequired === false &&
+    options.allowUpscaleForMinBytes
+  ) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Impossible combination within browser pixel caps: scaling could not meet min ${options.minBytes.toLocaleString()} B without exceeding max cap or ${MAX_IMAGE_DIMENSION} px / 25 MP limits.`,
+    };
+  }
+  if (checklist.aboveMaxBytes) {
+    return {
+      failureCategory: "encoder_or_search_limit",
+      failureSummary: `Browser encoder minimum-quality floor: at minimum quality (${MIN_QUALITY}%), this browser encoded ${options.targetWidth} × ${options.targetHeight} to ${actualBytes.toLocaleString()} B, above your ${options.maxBytes.toLocaleString()} B ceiling. A stricter encoder or smaller pixel dimensions may reach it.`,
+    };
+  }
+  return {
+    failureCategory: "encoder_or_search_limit",
+    failureSummary: `Browser encoder maximum-quality ceiling: at quality ${MAX_QUALITY}% and fixed ${options.targetWidth} × ${options.targetHeight} px, this scene compressed to ${actualBytes.toLocaleString()} B, below ${options.minBytes.toLocaleString()} B. Try lossless PNG or allow proportional upscaling if pixels aren't mandatory.`,
+  };
+}
 
 export function clampKbToBytes(kb: number, fallbackBytes = 0): number {
   if (!Number.isFinite(kb) || kb <= 0) return fallbackBytes;
@@ -271,9 +332,11 @@ export async function processApplicationAsset(
         signal: normalizedOptions.signal,
         afterDraw,
       });
+      const singleChecklist = evaluateSizeChecklist(single, normalizedOptions);
       return {
         result: single,
-        checklist: evaluateSizeChecklist(single, normalizedOptions),
+        checklist: singleChecklist,
+        ...classifyTargetFailure(singleChecklist, normalizedOptions, single.byteLength),
       };
     }
 
@@ -317,6 +380,7 @@ export async function processApplicationAsset(
           return {
             result: chosen,
             checklist,
+            failureCategory: "none",
             note: `Exact dimensions were marked optional and upscaling was explicitly allowed: scaled proportionally from ${normalizedOptions.targetWidth} × ${normalizedOptions.targetHeight} to ${chosen.width} × ${chosen.height} to satisfy your minimum byte requirement.`,
           };
         }
@@ -337,8 +401,40 @@ export async function processApplicationAsset(
       note = buildBelowMinNote(normalizedOptions, chosen.byteLength);
     }
 
-    return { result: chosen, checklist, note };
+    const failure = classifyTargetFailure(checklist, normalizedOptions, chosen.byteLength);
+    return { result: chosen, checklist, ...failure, note };
   } finally {
     decoded.close();
   }
+}
+
+/**
+ * Shared processing + independent encoded-Blob verification pipeline used by
+ * both Application Studio and Exact-Size Image Resizer so validation never trusts
+ * encode request arguments blindly.
+ */
+export async function processAndVerifyApplicationAsset(
+  file: File,
+  options: StudioOptions,
+): Promise<StudioProcessResult> {
+  const outcome = await processApplicationAsset(file, options);
+  const inspection = await inspectEncodedBlob(outcome.result.blob);
+  const verifiedFormat = inspection.format ?? outcome.result.format;
+  const checklist = evaluateSizeChecklist(
+    {
+      format: verifiedFormat,
+      width: inspection.width,
+      height: inspection.height,
+      byteLength: inspection.byteLength,
+      unchanged: outcome.result.unchanged,
+    },
+    options,
+  );
+  const failure = classifyTargetFailure(checklist, options, inspection.byteLength);
+  return {
+    ...outcome,
+    checklist,
+    inspection,
+    ...failure,
+  };
 }

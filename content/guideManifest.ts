@@ -126,7 +126,7 @@ export const guides: GuideMeta[] = [
     title: "Preparing Passport and ID Photos for Online Forms",
     description:
       "Official country rules, physical vs 300 DPI pixel sizes, no-alteration limits, and how to crop, resize, or compress without violating portal specs.",
-    updated: "2026-12-16",
+    updated: "2026-12-17",
     category: "resizing",
   },
   {
