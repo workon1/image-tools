@@ -96,9 +96,16 @@ export function MeasuredExamples({ slug }: { slug: string }) {
                 className="w-full border border-line"
               />
               <figcaption className="mt-2 text-sm">
-                {mode}: 400 × 400 px.{" "}
-                <a href={`/examples/resize-${mode}.png`} download>
-                  Download example
+                <span className="block text-muted">{mode}: 400 × 400 px.</span>
+                <a
+                  href={`/examples/resize-${mode}.png`}
+                  download
+                  className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent underline decoration-accent/80 underline-offset-4 hover:text-[#115e59]"
+                >
+                  <span>Download example</span>
+                  <span aria-hidden="true" className="no-underline">
+                    ↓
+                  </span>
                 </a>
               </figcaption>
             </figure>
@@ -127,8 +134,15 @@ export function MeasuredExamples({ slug }: { slug: string }) {
               {results.map((r) => (
                 <tr key={r.output}>
                   <td className="p-2">
-                    <a href={`/examples/${r.output}`} download>
-                      {r.output}
+                    <a
+                      href={`/examples/${r.output}`}
+                      download
+                      className="inline-flex min-h-11 items-center gap-1 font-medium text-accent underline decoration-accent/80 underline-offset-4 hover:text-[#115e59]"
+                    >
+                      <span>{r.output}</span>
+                      <span aria-hidden="true" className="no-underline">
+                        ↓
+                      </span>
                     </a>
                   </td>
                   <td className="p-2">{r.inputBytes.toLocaleString("en-US")} B</td>
