@@ -62,6 +62,33 @@ export function classifyTargetFailure(
   >,
   actualBytes: number,
 ): { failureCategory: FailureCategory; failureSummary?: string } {
+  // Check provable arithmetic / container contradictions regardless of output bytes.
+  if (options.minBytes > 0 && options.maxBytes > 0 && options.minBytes > options.maxBytes) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Contradictory file-size bounds: minimum (${options.minBytes.toLocaleString()} B) exceeds maximum (${options.maxBytes.toLocaleString()} B).`,
+    };
+  }
+  if (
+    options.targetWidth <= 0 ||
+    options.targetHeight <= 0 ||
+    options.targetWidth > MAX_IMAGE_DIMENSION ||
+    options.targetHeight > MAX_IMAGE_DIMENSION ||
+    options.targetWidth * options.targetHeight > MAX_IMAGE_PIXELS
+  ) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Requested dimensions (${options.targetWidth} × ${options.targetHeight} px) exceed valid container limits (max ${MAX_IMAGE_DIMENSION} px per side / ${MAX_IMAGE_PIXELS.toLocaleString()} pixels).`,
+    };
+  }
+  // Minimum valid JPEG/PNG/WebP header + signature overhead is >= 60 bytes; 138 B monochrome 800x600 PNG IS valid.
+  if (options.maxBytes > 0 && options.maxBytes < 60) {
+    return {
+      failureCategory: "mathematically_impossible",
+      failureSummary: `Mathematically impossible container ceiling: ${options.maxBytes} bytes cannot hold valid ${options.outputFormat.toUpperCase()} file signature and frame headers.`,
+    };
+  }
+
   if (!checklist.formatMatches || !checklist.dimensionsMatch) {
     return {
       failureCategory: "encoder_or_search_limit",
@@ -71,16 +98,10 @@ export function classifyTargetFailure(
   if (checklist.withinSizeRange) {
     return { failureCategory: "none" };
   }
-  if (options.outputFormat === "png" && options.exactDimensionsRequired !== false) {
+  if (options.outputFormat === "png") {
     return {
-      failureCategory: "mathematically_impossible",
-      failureSummary: `Mathematically / structurally incompatible with fixed-pixel PNG: lossless browser PNG ignores quality sliders and outputs one fixed byte count (${actualBytes.toLocaleString()} B) at ${options.targetWidth} × ${options.targetHeight} px.`,
-    };
-  }
-  if (checklist.aboveMaxBytes && options.maxBytes > 0 && options.maxBytes < 350) {
-    return {
-      failureCategory: "mathematically_impossible",
-      failureSummary: `Mathematically impossible container ceiling: ${options.maxBytes} bytes is below minimum valid image header overhead at ${options.targetWidth} × ${options.targetHeight} px.`,
+      failureCategory: "encoder_or_search_limit",
+      failureSummary: `Browser Canvas PNG encoder limitation: browser Canvas writes 32-bit RGBA PNG without quality control or indexed/grayscale bit-depth reduction, producing ${actualBytes.toLocaleString()} B at ${options.targetWidth} × ${options.targetHeight} px. External indexed/monochrome PNG encoders can compress much smaller, or switch to JPG/WebP.`,
     };
   }
   if (
@@ -89,8 +110,8 @@ export function classifyTargetFailure(
     options.allowUpscaleForMinBytes
   ) {
     return {
-      failureCategory: "mathematically_impossible",
-      failureSummary: `Impossible combination within browser pixel caps: scaling could not meet min ${options.minBytes.toLocaleString()} B without exceeding max cap or ${MAX_IMAGE_DIMENSION} px / 25 MP limits.`,
+      failureCategory: "encoder_or_search_limit",
+      failureSummary: `Encoder and search-limit boundary: scaling within ${MAX_IMAGE_DIMENSION} px / 25 MP limits did not find a candidate inside [${options.minBytes.toLocaleString()} B, ${options.maxBytes > 0 ? options.maxBytes.toLocaleString() : "∞"} B].`,
     };
   }
   if (checklist.aboveMaxBytes) {

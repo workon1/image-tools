@@ -137,11 +137,13 @@ export function RemoveMetadataTool() {
                 </div>
                 {afterMeta ? (
                   <div>
-                    <p className="font-semibold text-success">After cleaning (verified download)</p>
+                    <p className="font-semibold text-success">After cleaning (header scan)</p>
                     <p className="mt-1 text-xs text-muted">
-                      {!afterMeta.hasCameraOrExifData && !afterMeta.hasLocationData && !afterMeta.hasTextOrXmp
-                        ? "Verified: 0 EXIF, GPS, IPTC, XMP, or text chunks remain in the output."
-                        : `Remaining non-camera container headers: ${afterMeta.segments.join(", ")}`}
+                      {afterMeta.truncated || afterMeta.unparsedSegments.length > 0 || afterMeta.container === "unknown"
+                        ? `Partial scan notice (${afterMeta.unparsedSegments.join(", ") || "truncated/unknown"}): unsupported blocks cannot be confirmed empty.`
+                        : !afterMeta.hasCameraOrExifData && !afterMeta.hasLocationData && !afterMeta.hasTextOrXmp
+                          ? "Parsed container check: no supported EXIF, GPS, IPTC, XMP, or text metadata segments detected in re-encoded pixels."
+                          : `Remaining parsed headers: ${afterMeta.segments.join(", ")}`}
                     </p>
                   </div>
                 ) : null}

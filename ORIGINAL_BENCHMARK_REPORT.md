@@ -39,7 +39,7 @@ Both **Google Chrome `159.0.8154.107`** (Blink / Skia `libjpeg-turbo` & `libwebp
 
 **Why this matters:** Fixed quality sliders (such as "export at 80%") cannot reliably keep a user under an upload ceiling across browsers. Closed-loop binary search over `quality` is mandatory.
 
-### Finding 2 — Fixed dimensions create browser-dependent impossible targets at 20 KB–100 KB
+### Finding 2 — Fixed dimensions expose divergent browser encoder floors at 20 KB–100 KB
 
 Testing binary search (`quality = 10..95`) at **locked pixel dimensions** (`20,000 B`, `50,000 B`, `100,000 B`, `200,000 B` decimal KB caps) revealed divergent encoder floors:
 
@@ -65,7 +65,7 @@ Testing binary search (`quality = 10..95`) at **locked pixel dimensions** (`20,0
 
 ## 3. Product Design Implications
 
-1. **No tool can guarantee arbitrary `width × height` + tiny KB target combinations on all browsers:** Fixed-dimension forms (Workstream B Studio and Exact-Size Resizer) must search `quality` without silent resizing, and distinguish mathematically/structurally incompatible combinations (e.g. fixed-dim PNG with no quality knob vs strict KB brackets) from browser encoder limits (`Q10` floor or `Q100` ceiling).
-2. **Adaptive target compression (`compress-to-100kb`) trades pixels when needed:** Users targeting strict 20–100 KB caps on high-detail photos in Safari/WebKit may see dimension shrinkage sooner than Chrome users.
+1. **No browser encoder can satisfy every `width × height` + tiny KB combination on all engines:** Fixed-dimension forms (Workstream B Studio and Exact-Size Resizer) search `quality` without silent resizing, and distinguish provable contradictions (e.g. `min > max` or ceilings below valid container headers) from browser encoder limitations (`Q10` floor, `Q100` ceiling, or Canvas 32-bit RGBA PNG without indexed/palette optimization).
+2. **Adaptive target compression (`compress-to-100kb`) trades pixels when needed:** Users targeting strict 20–100 KB caps on high-detail images under WebKit 27.2-equivalent JPEG floors may see dimension shrinkage sooner than Chrome 159 users. Results reflect synthetic Canvas fixtures on Chromium 159 and WebKit 27.2 on macOS ARM64; real photographs and other Safari versions differ.
 3. **Always reject silent WebP→PNG Canvas fallbacks:** Explicitly blocking unsupported `canvas.toBlob` formats prevents broken uploads disguised with `.webp` extensions.
 4. **PNG Compression Effectiveness Addendum (2026-12-17 Run B Check):** Browser `canvas.toBlob("image/png")` outputs lossless 32-bit RGBA PNG without palette quantization or OptiPNG entropy optimization. Re-encoding a compact `256 × 256` 8-bit palette checkerboard PNG (`412 B`) in Chrome Canvas grew it to `3,190 B` at full resolution (`+674%`), and `/compress-png` (`90%` -> `371 B` target) accurately reported `"We couldn’t get this image under 371 B"` instead of returning an oversized file. Keeping `.png` under a smaller byte cap relies strictly on downscaling pixel dimensions.

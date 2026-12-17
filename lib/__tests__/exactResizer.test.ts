@@ -115,8 +115,9 @@ describe("exact-size resizer minimum-KB & upscaling governance", () => {
     expect(calculateMegapixels(1200, 800)).toBe(0.96);
     expect(calculateRawRgbaBytes(100, 100)).toBe(40_000);
 
-    // Fixed-dim PNG outside byte bracket -> mathematically_impossible (no quality dial on PNG)
-    const pngImpossible = classifyTargetFailure(
+    // Fixed-dim PNG failing Canvas target (e.g. 800x600 PNG under 1 KB) -> encoder_or_search_limit,
+    // NOT mathematically_impossible (monochrome 800x600 PNGs can be ~138 B in indexed encoders).
+    const pngCanvasLimit = classifyTargetFailure(
       {
         formatMatches: true,
         dimensionsMatch: true,
@@ -131,12 +132,81 @@ describe("exact-size resizer minimum-KB & upscaling governance", () => {
         targetWidth: 800,
         targetHeight: 600,
         minBytes: 0,
-        maxBytes: 50_000,
+        maxBytes: 1_000,
         exactDimensionsRequired: true,
       },
-      450_000,
+      11_908,
     );
-    expect(pngImpossible.failureCategory).toBe("mathematically_impossible");
+    expect(pngCanvasLimit.failureCategory).toBe("encoder_or_search_limit");
+    expect(pngCanvasLimit.failureSummary).toMatch(/32-bit RGBA PNG/i);
+
+    // 138 B monochrome 800x600 PNG ceiling is >= 60 B header floor -> not mathematically_impossible
+    const pngSmallValidCeiling = classifyTargetFailure(
+      {
+        formatMatches: true,
+        dimensionsMatch: true,
+        withinSizeRange: false,
+        belowMinBytes: false,
+        aboveMaxBytes: true,
+        metadataStripped: true,
+        upscaled: false,
+      },
+      {
+        outputFormat: "png",
+        targetWidth: 800,
+        targetHeight: 600,
+        minBytes: 0,
+        maxBytes: 138,
+        exactDimensionsRequired: true,
+      },
+      11_908,
+    );
+    expect(pngSmallValidCeiling.failureCategory).toBe("encoder_or_search_limit");
+
+    // True mathematical contradictions: min > max or ceiling < 60 B header overhead
+    const minOverMax = classifyTargetFailure(
+      {
+        formatMatches: true,
+        dimensionsMatch: true,
+        withinSizeRange: false,
+        belowMinBytes: false,
+        aboveMaxBytes: true,
+        metadataStripped: true,
+        upscaled: false,
+      },
+      {
+        outputFormat: "jpeg",
+        targetWidth: 800,
+        targetHeight: 600,
+        minBytes: 50_000,
+        maxBytes: 10_000,
+        exactDimensionsRequired: true,
+      },
+      12_000,
+    );
+    expect(minOverMax.failureCategory).toBe("mathematically_impossible");
+
+    const belowHeaderOverhead = classifyTargetFailure(
+      {
+        formatMatches: true,
+        dimensionsMatch: true,
+        withinSizeRange: false,
+        belowMinBytes: false,
+        aboveMaxBytes: true,
+        metadataStripped: true,
+        upscaled: false,
+      },
+      {
+        outputFormat: "png",
+        targetWidth: 800,
+        targetHeight: 600,
+        minBytes: 0,
+        maxBytes: 40,
+        exactDimensionsRequired: true,
+      },
+      11_908,
+    );
+    expect(belowHeaderOverhead.failureCategory).toBe("mathematically_impossible");
 
     // JPEG Q10 floor > maxBytes -> encoder_or_search_limit
     const jpgEncoderFloor = classifyTargetFailure(

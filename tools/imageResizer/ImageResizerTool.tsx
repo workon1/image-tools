@@ -660,8 +660,8 @@ export function ImageResizerTool() {
                   <p className="mt-2 text-sm font-medium text-ink">
                     <span className="uppercase tracking-wide text-xs text-muted">
                       {output.failureCategory === "mathematically_impossible"
-                        ? "Mathematical / Format constraint: "
-                        : "Encoder / Search limit: "}
+                        ? "Mathematically impossible constraint: "
+                        : "Browser encoder / search limit: "}
                     </span>
                     {output.failureSummary}
                   </p>

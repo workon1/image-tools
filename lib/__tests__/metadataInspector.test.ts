@@ -93,12 +93,41 @@ function buildSyntheticPng(): Blob {
   return new Blob([sig, c1, c2, c3], { type: "image/png" });
 }
 
+function buildSyntheticWebp(): Blob {
+  function riffChunk(fourcc: string, payload: Uint8Array): Uint8Array {
+    const padded = payload.length + (payload.length % 2);
+    const out = new Uint8Array(8 + padded);
+    for (let i = 0; i < 4; i += 1) out[i] = fourcc.charCodeAt(i);
+    const dv = new DataView(out.buffer);
+    dv.setUint32(4, payload.length, true);
+    out.set(payload, 8);
+    return out;
+  }
+
+  const vp8x = riffChunk("VP8X", new Uint8Array(10));
+  const exif = riffChunk("EXIF", new TextEncoder().encode("ExifTest"));
+  const xmp = riffChunk("XMP ", new TextEncoder().encode("<x:xmpmeta/>"));
+  const iccp = riffChunk("ICCP", new Uint8Array([1, 2, 3, 4]));
+
+  const bodyLen = 4 + vp8x.length + exif.length + xmp.length + iccp.length;
+  const header = new Uint8Array(12);
+  header.set(new TextEncoder().encode("RIFF"), 0);
+  new DataView(header.buffer).setUint32(4, bodyLen, true);
+  header.set(new TextEncoder().encode("WEBP"), 8);
+
+  return new Blob(
+    [header.buffer, vp8x.buffer, exif.buffer, xmp.buffer, iccp.buffer] as BlobPart[],
+    { type: "image/webp" },
+  );
+}
+
 describe("metadataInspector binary container parsing", () => {
   it("extracts JPEG JFIF PPI, EXIF camera tags, and GPS markers cleanly", async () => {
     const report = await inspectImageMetadata(buildSyntheticExifJpeg());
     expect(report.container).toBe("jpeg");
     expect(report.hasCameraOrExifData).toBe(true);
     expect(report.hasLocationData).toBe(true);
+    expect(report.truncated).toBe(false);
     expect(report.reportedPpi).toEqual({ x: 300, y: 300, unit: "PPI" });
     expect(report.findings).toEqual(
       expect.arrayContaining([
@@ -113,16 +142,39 @@ describe("metadataInspector binary container parsing", () => {
     expect(report.container).toBe("png");
     expect(report.hasLocationData).toBe(false);
     expect(report.hasTextOrXmp).toBe(true);
+    expect(report.truncated).toBe(false);
     expect(report.reportedPpi).toEqual({ x: 300, y: 300, unit: "PPI" });
     expect(report.findings).toEqual(
       expect.arrayContaining([expect.objectContaining({ category: "text", key: "PNG tEXt (Software)" })]),
     );
   });
 
-  it("handles malformed or empty inputs safely without throwing", async () => {
+  it("extracts WebP EXIF, XMP, and ICCP chunks cleanly", async () => {
+    const report = await inspectImageMetadata(buildSyntheticWebp());
+    expect(report.container).toBe("webp");
+    expect(report.hasCameraOrExifData).toBe(true);
+    expect(report.hasTextOrXmp).toBe(true);
+    expect(report.hasColorProfile).toBe(true);
+    expect(report.truncated).toBe(false);
+    expect(report.findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: "WebP EXIF Chunk" }),
+        expect.objectContaining({ key: "WebP XMP Chunk" }),
+        expect.objectContaining({ key: "WebP ICCP Chunk" }),
+      ]),
+    );
+  });
+
+  it("flags truncated headers and unrecognized APPn segments without claiming metadata absent", async () => {
     const broken = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0xff, 0xff])]);
-    const report = await inspectImageMetadata(broken);
-    expect(report.container).toBe("jpeg");
-    expect(report.hasLocationData).toBe(false);
+    const brokenReport = await inspectImageMetadata(broken);
+    expect(brokenReport.container).toBe("jpeg");
+    expect(brokenReport.truncated).toBe(true);
+
+    const unknownApp = new Blob([
+      new Uint8Array([0xff, 0xd8, 0xff, 0xec, 0x00, 0x06, 1, 2, 3, 4, 0xff, 0xd9]),
+    ]);
+    const unknownAppReport = await inspectImageMetadata(unknownApp);
+    expect(unknownAppReport.unparsedSegments).toContain("APP12");
   });
 });

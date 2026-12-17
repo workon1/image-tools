@@ -249,17 +249,17 @@ export const practicalGuides: Record<string, ContentSection[]> = {
     {
       heading: "When fixed dimensions conflict with strict byte caps",
       paragraphs: [
-        "When an application form locks width and height (so adaptive tools cannot downscale), encoder minimums create browser-dependent impossible targets. Lossless PNG ignores the quality parameter entirely and stays 1,685,599–1,907,403 B on photo_like 1200 × 800—failing every 20–200 KB limit deterministically. For JPEG on flat_graphic 1200 × 800 aiming for 20,000 B, Chrome fits at full 1200 × 800, whereas WebKit hits a Q10 floor at 23,393 B and would have to downscale to 984 × 656 to pass. On high_entropy 1200 × 800 aiming for 100 KB, Chrome stays 1200 × 800 while WebKit hits a 171,176 B floor and downscales to 984 × 656.",
-        "WebP adds two further constraints: WebKit 27.2 returns a PNG fallback on canvas.toBlob('image/webp'), which Image Reshaper rejects cleanly rather than saving mislabeled bytes; and in Chrome, WebP encoding runs 4×–12× slower per pass than JPEG and hits a 218 KB floor on uncorrelated 1200 × 800 pixel noise (requiring downscaling to 365 × 244 over 43 passes / 1,025 ms to meet 20 KB).",
+        "When an application form locks width and height (so adaptive tools cannot downscale), encoder minimums create browser-dependent size floors. In our tests, 32-bit RGBA Canvas PNG ignores the quality parameter and stays 1,685,599–1,907,403 B on photo_like 1200 × 800—exceeding every 20–200 KB limit in that encoder. For JPEG on flat_graphic 1200 × 800 aiming for 20,000 B, Chrome 159 fits at full 1200 × 800, whereas WebKit 27.2 hits a Q10 floor at 23,393 B and would have to downscale to 984 × 656 to pass. On high_entropy 1200 × 800 aiming for 100 KB, Chrome 159 stays 1200 × 800 while WebKit 27.2 hits a 171,176 B floor and downscales to 984 × 656.",
+        "WebP adds two further constraints: WebKit 27.2 returns a PNG fallback on canvas.toBlob('image/webp'), which Image Reshaper rejects cleanly rather than saving mislabeled bytes; and in Chrome 159, WebP encoding runs 4×–12× slower per pass than JPEG and hits a 218 KB floor on uncorrelated 1200 × 800 pixel noise (requiring downscaling to 365 × 244 over 43 passes / 1,025 ms to meet 20 KB).",
       ],
     },
     {
       heading: "Practical takeaways & downloadable benchmark data",
       paragraphs: [
-        "These measured differences govern whether an upload form accepts a compressed file without unexpected dimension shrinkage or browser-specific format errors.",
+        "These measured differences reflect Chrome 159 and Playwright WebKit 27.2 on macOS ARM64 across six synthetic Canvas fixtures; real photographs and other Safari or browser versions can behave differently.",
       ],
       bullets: [
-        "Never expect arbitrary images at locked high pixel counts to meet tiny byte caps (such as 20 KB) across every browser—especially on Safari/WebKit JPEG encoders.",
+        "Never expect arbitrary images at locked high pixel counts to meet tiny byte caps (such as 20 KB) across every browser encoder—especially under tested WebKit 27.2 JPEG floors.",
         "Choose JPG rather than PNG for strict 10–200 KB form uploads unless transparency or lossless line art is explicitly required.",
         "Transparency stays [0,0,0,0] in PNG and Chrome WebP (8,554 B), whereas JPG flattens transparent pixels to solid fill.",
         "Download the raw measured Chrome 159 vs WebKit 27.2 benchmark files from /examples/cross-browser-benchmark-2026.json and /examples/cross-browser-benchmark-2026.csv (methodology and complete analysis in ORIGINAL_BENCHMARK_REPORT.md).",

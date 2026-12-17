@@ -119,10 +119,20 @@ export function MetadataInspectorTool() {
                   <h2 className="text-base font-semibold text-ink">
                     Detected Segments &amp; Fields ({report.findings.length})
                   </h2>
+                  {report.truncated || report.unparsedSegments.length > 0 || report.container === "unknown" ? (
+                    <p className="mt-2 rounded-xl border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs text-ink">
+                      {report.truncated
+                        ? "Warning: Container headers appear truncated or malformed; metadata beyond the valid scan boundary cannot be verified absent."
+                        : report.container === "unknown"
+                          ? "Unsupported container signature; metadata cannot be verified absent."
+                          : `Unrecognized segments present (${report.unparsedSegments.join(", ")}) — custom or vendor metadata in those blocks is not parsed.`}
+                    </p>
+                  ) : null}
                   {report.findings.length === 0 ? (
                     <p className="mt-2 text-sm text-muted">
-                      No EXIF, GPS, IPTC, XMP, ICC profile, resolution header, or text metadata chunks
-                      were found in this {report.container.toUpperCase()} container.
+                      {report.truncated || report.unparsedSegments.length > 0 || report.container === "unknown"
+                        ? "No standard supported fields found before the unrecognized or truncated segment."
+                        : `No supported EXIF, GPS, IPTC, XMP, ICC profile, resolution header, or text metadata chunks were detected in this ${report.container.toUpperCase()} file.`}
                     </p>
                   ) : (
                     <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">

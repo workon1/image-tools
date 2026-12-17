@@ -383,7 +383,7 @@ export function ApplicationStudioTool() {
                     <p className="font-semibold text-amber-800 dark:text-amber-300">
                       FAIL — Output did not satisfy every portal requirement (
                       {studioResult.failureCategory === "mathematically_impossible"
-                        ? "Mathematical / Format constraint"
+                        ? "Mathematically impossible constraint"
                         : "Browser encoder / search limit"}
                       ).
                     </p>

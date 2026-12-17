@@ -23,6 +23,8 @@ export type MetadataReport = {
   hasColorProfile: boolean;
   reportedPpi?: { x: number; y: number; unit: string };
   segments: string[];
+  unparsedSegments: string[];
+  truncated: boolean;
   findings: MetadataFinding[];
 };
 
@@ -61,6 +63,16 @@ const GPS_TAG_NAMES: Record<number, string> = {
   0x0007: "GPSTimeStamp",
   0x001d: "GPSDateStamp",
 };
+
+function readFourCC(view: DataView, start: number): string {
+  if (start + 4 > view.byteLength) return "";
+  return String.fromCharCode(
+    view.getUint8(start),
+    view.getUint8(start + 1),
+    view.getUint8(start + 2),
+    view.getUint8(start + 3),
+  );
+}
 
 function readAscii(view: DataView, start: number, length: number): string {
   const end = Math.min(view.byteLength, start + length);
@@ -175,18 +187,30 @@ function inspectJpeg(view: DataView, report: MetadataReport): void {
 
   while (offset + 4 <= view.byteLength && guard < 512) {
     guard += 1;
-    if (view.getUint8(offset) !== 0xff) break;
+    if (view.getUint8(offset) !== 0xff) {
+      report.truncated = true;
+      break;
+    }
     while (offset < view.byteLength && view.getUint8(offset) === 0xff) offset += 1;
-    if (offset >= view.byteLength) break;
+    if (offset >= view.byteLength) {
+      report.truncated = true;
+      break;
+    }
 
     const marker = view.getUint8(offset);
     offset += 1;
     if (marker === 0xda || marker === 0xd9) break; // SOS or EOI
     if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
-    if (offset + 2 > view.byteLength) break;
+    if (offset + 2 > view.byteLength) {
+      report.truncated = true;
+      break;
+    }
 
     const segLength = view.getUint16(offset, false);
-    if (segLength < 2 || offset + segLength > view.byteLength) break;
+    if (segLength < 2 || offset + segLength > view.byteLength) {
+      report.truncated = true;
+      break;
+    }
     const payloadStart = offset + 2;
     const payloadLen = segLength - 2;
 
@@ -226,6 +250,8 @@ function inspectJpeg(view: DataView, report: MetadataReport): void {
               value: `${payloadLen.toLocaleString()} bytes present`,
             });
           }
+        } else {
+          report.truncated = true;
         }
       } else if (readAscii(view, payloadStart, 29).includes("ns.adobe.com/xap")) {
         report.segments.push("APP1 (XMP)");
@@ -235,6 +261,8 @@ function inspectJpeg(view: DataView, report: MetadataReport): void {
           key: "Adobe XMP Packet",
           value: `${payloadLen.toLocaleString()} bytes`,
         });
+      } else {
+        report.unparsedSegments.push("APP1 (unrecognized)");
       }
     } else if (marker === 0xe2 && readAscii(view, payloadStart, 11) === "ICC_PROFILE") {
       report.segments.push("APP2 (ICC Profile)");
@@ -261,6 +289,8 @@ function inspectJpeg(view: DataView, report: MetadataReport): void {
         key: "JPEG Comment",
         value: text || `${payloadLen.toLocaleString()} bytes`,
       });
+    } else if (marker >= 0xe0 && marker <= 0xef) {
+      report.unparsedSegments.push(`APP${marker - 0xe0}`);
     }
 
     offset += segLength;
@@ -276,7 +306,10 @@ function inspectPng(view: DataView, report: MetadataReport): void {
     const len = view.getUint32(offset, false);
     const type = readAscii(view, offset + 4, 4);
     const dataStart = offset + 8;
-    if (dataStart + len + 4 > view.byteLength) break;
+    if (dataStart + len + 4 > view.byteLength) {
+      report.truncated = true;
+      break;
+    }
 
     if (type !== "IDAT" && type !== "IHDR" && type !== "IEND") {
       report.segments.push(type);
@@ -343,6 +376,18 @@ function inspectPng(view: DataView, report: MetadataReport): void {
         key: "PNG tIME",
         value: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
       });
+    } else if (
+      type !== "IHDR" &&
+      type !== "PLTE" &&
+      type !== "IDAT" &&
+      type !== "IEND" &&
+      type !== "tRNS" &&
+      type !== "gAMA" &&
+      type !== "cHRM" &&
+      type !== "sRGB" &&
+      type !== "bKGD"
+    ) {
+      report.unparsedSegments.push(type || "unknown");
     }
 
     offset = dataStart + len + 4;
@@ -356,11 +401,14 @@ function inspectWebp(view: DataView, report: MetadataReport): void {
 
   while (offset + 8 <= view.byteLength && guard < 256) {
     guard += 1;
-    const chunkId = readAscii(view, offset, 4);
+    const chunkId = readFourCC(view, offset);
     const size = view.getUint32(offset + 4, true);
     const payloadStart = offset + 8;
     const paddedSize = size + (size % 2);
-    if (payloadStart + size > view.byteLength) break;
+    if (payloadStart + size > view.byteLength) {
+      report.truncated = true;
+      break;
+    }
 
     if (chunkId === "EXIF") {
       report.segments.push("EXIF");
@@ -386,6 +434,15 @@ function inspectWebp(view: DataView, report: MetadataReport): void {
         key: "WebP ICCP Chunk",
         value: `${size.toLocaleString()} bytes`,
       });
+    } else if (
+      chunkId !== "VP8 " &&
+      chunkId !== "VP8L" &&
+      chunkId !== "VP8X" &&
+      chunkId !== "ALPH" &&
+      chunkId !== "ANIM" &&
+      chunkId !== "ANMF"
+    ) {
+      report.unparsedSegments.push(chunkId.trim() || "unknown");
     }
 
     offset = payloadStart + paddedSize;
@@ -420,6 +477,8 @@ export async function inspectImageMetadata(blob: Blob): Promise<MetadataReport> 
     hasTextOrXmp: false,
     hasColorProfile: false,
     segments: [],
+    unparsedSegments: [],
+    truncated: false,
     findings: [],
   };
 
