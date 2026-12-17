@@ -124,41 +124,54 @@ input[type="range"] {
   border-radius: 999px;
 }
 
-.prose-page {
-  max-width: 42rem;
-}
+@layer components {
+  .prose-page {
+    max-width: 42rem;
+  }
 
-.prose-page p {
-  margin-top: 1rem;
-  line-height: 1.75;
-  color: var(--color-muted);
-}
+  .prose-page :where(p) {
+    margin-top: 1rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
 
-.prose-page h2 {
-  margin-top: 2rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
+  .prose-page :where(h2) {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
 
-.prose-page ul {
-  margin-top: 0.75rem;
-  padding-left: 1.2rem;
-  color: var(--color-muted);
-  line-height: 1.75;
-}
+  .prose-page :where(ul) {
+    margin-top: 0.75rem;
+    padding-left: 1.2rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+  }
 
-.prose-page li {
-  margin-top: 0.35rem;
-  list-style: disc;
-}
+  .prose-page :where(li) {
+    margin-top: 0.35rem;
+    list-style: disc;
+  }
 
-.prose-page a {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgb(15 118 110 / 0.35);
+  .prose-page :where(a) {
+    color: var(--color-accent);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: rgb(15 118 110 / 0.8);
+    transition:
+      color 150ms ease,
+      text-decoration-color 150ms ease;
+  }
+
+  .prose-page :where(a):hover,
+  .prose-page :where(a):active {
+    color: #115e59;
+    text-decoration-color: #115e59;
+  }
 }
 
 .chip {

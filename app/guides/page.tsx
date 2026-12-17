@@ -18,12 +18,12 @@ export default function GuidesIndexPage() {
         browser-only tool on Image Reshaper—no account and no upload for conversion.
       </p>
 
-      <nav aria-label="Guide categories" className="mt-8 flex flex-wrap gap-2">
+      <nav aria-label="Guide categories" className="mt-8 flex flex-wrap gap-2.5">
         {guideCategories.map((category) => (
           <a
             key={category.id}
             href={`#category-${category.id}`}
-            className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-accent shadow-[var(--shadow-soft)] hover:underline"
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-accent shadow-[var(--shadow-soft)] transition-colors hover:border-accent/45 hover:bg-paper hover:text-[#115e59] hover:underline active:bg-line/50"
           >
             {category.label}
           </a>
@@ -49,17 +49,31 @@ export default function GuidesIndexPage() {
                 {category.label}
               </h2>
               <p className="mt-2 text-sm leading-6 text-muted">{category.description}</p>
-              <ul className="mt-6 space-y-6">
+              <ul className="mt-6 grid gap-4">
                 {items.map((guide) => (
-                  <li key={guide.slug} className="border-b border-line pb-6">
+                  <li key={guide.slug}>
                     <Link
                       href={`/guides/${guide.slug}`}
-                      className="text-xl font-semibold tracking-tight text-ink hover:text-accent"
+                      aria-label={`${guide.title} — Read guide`}
+                      className="group block min-h-11 cursor-pointer rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)] transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/45 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-6"
                     >
-                      {guide.title}
+                      <h3 className="text-xl font-semibold tracking-tight text-accent underline decoration-accent/55 decoration-2 underline-offset-4 transition-colors group-hover:text-[#115e59] group-hover:decoration-[#115e59]">
+                        {guide.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-6 text-muted">{guide.description}</p>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3">
+                        <span className="text-xs text-muted">Updated {guide.updated}</span>
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors group-hover:text-[#115e59]">
+                          Read guide
+                          <span
+                            aria-hidden="true"
+                            className="inline-block transition-transform duration-150 group-hover:translate-x-0.5"
+                          >
+                            →
+                          </span>
+                        </span>
+                      </div>
                     </Link>
-                    <p className="mt-2 text-sm leading-6 text-muted">{guide.description}</p>
-                    <p className="mt-2 text-xs text-muted">Updated {guide.updated}</p>
                   </li>
                 ))}
               </ul>
